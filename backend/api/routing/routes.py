@@ -8,7 +8,7 @@ from pydantic import Field
 from contracts.v1.common import WireModel
 from contracts.v1.planning import RoadEstimate, TravelEstimateBatch, TravelEstimateResponse, TravelPair
 
-from backend.routing.geometry.service import GEOMETRY_VERSION, geometry_for_estimate
+from backend.routing.geometry.service import GEOMETRY_VERSION
 from backend.routing.matrix.models import Status
 from backend.routing.matrix.service import TravelEstimator
 from backend.routing.matrix.wire import read_pair, write_estimate
@@ -49,10 +49,10 @@ def create_router(estimator: TravelEstimator, *, dependencies=()) -> APIRouter:
         overlays, legs = {}, []
         for edge, pair in zip(edges, body.pairs):
             if edge.pair not in overlays:
-                overlays[edge.pair] = geometry_for_estimate(estimator.provider, edge)
+                overlays[edge.pair] = estimator.geometry_for_estimate(edge)
             leg = overlays[edge.pair]
             legs.append(GeometryLeg(estimate=write_estimate(edge, pair), status=leg.status,
-                                    geojson=leg.geojson, reason=leg.reason))
+                                    geojson=leg.geojson, geometry_version=leg.geometry_version, reason=leg.reason))
         return GeometryResponse(legs=legs)
 
     return router

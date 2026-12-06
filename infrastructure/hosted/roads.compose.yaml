@@ -1,0 +1,48 @@
+services:
+  api-v2:
+    environment:
+      BROUTER_URL: http://brouter:17777
+      BROUTER_NETWORK_VERSION: ${BROUTER_NETWORK_VERSION:?set the road tiles fingerprint}
+  worker:
+    environment:
+      BROUTER_URL: http://brouter:17777
+      BROUTER_NETWORK_VERSION: ${BROUTER_NETWORK_VERSION:?set the road tiles fingerprint}
+  brouter:
+    image: ${BROUTER_JAVA_IMAGE:?set the pinned Java runtime image}
+    restart: unless-stopped
+    user: '65534:65534'
+    working_dir: /roads
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1400m
+    cpus: 2
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: none
+    command:
+      - java
+      - -Xmx1024m
+      - -DmaxRunningTime=10
+      - -cp
+      - /roads/brouter-1.7.10/brouter-1.7.10-all.jar
+      - btools.server.RouteServer
+      - /roads/segments
+      - /roads/brouter-1.7.10/profiles2
+      - /roads/custom
+      - '17777'
+      - '2'
+    volumes:
+      - type: bind
+        source: ${SCOREKEEPER_BROUTER_DIR:?set the verified tiles directory}
+        target: /roads
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [application]
+    healthcheck:
+      test: [CMD, bash, -c, 'true </dev/tcp/127.0.0.1/17777']
+      interval: 10s
+      timeout: 3s
+      retries: 6

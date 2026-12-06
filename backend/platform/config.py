@@ -14,6 +14,8 @@ class Settings:
     osrm_url: str | None = None
     osrm_network_version: str | None = None
     osrm_coverage_file: str | None = None
+    brouter_url: str | None = None
+    brouter_network_version: str | None = None
     planning_clock: str | None = None
     seed_fixtures: bool = True
     session_cookie: str = "scorekeeper_session"
@@ -39,6 +41,8 @@ class Settings:
             osrm_url=os.environ.get("OSRM_URL"),
             osrm_network_version=os.environ.get("OSRM_NETWORK_VERSION"),
             osrm_coverage_file=os.environ.get("OSRM_COVERAGE_FILE"),
+            brouter_url=os.environ.get("BROUTER_URL"),
+            brouter_network_version=os.environ.get("BROUTER_NETWORK_VERSION"),
             planning_clock=os.environ.get("SCOREKEEPER_PLANNING_CLOCK"),
             seed_fixtures=os.environ.get("SCOREKEEPER_SEED_FIXTURES", "1") == "1",
             session_cookie=os.environ.get("SCOREKEEPER_SESSION_COOKIE", "scorekeeper_session"),

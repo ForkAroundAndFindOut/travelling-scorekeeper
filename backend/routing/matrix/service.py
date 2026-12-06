@@ -42,16 +42,25 @@ class MemoryEstimateCache:
 
 class TravelEstimator:
     def __init__(self, provider: Osrm, coverage: Coverage, *,
-                 cache: EstimateCache | None = None,
+                 cache: EstimateCache | None = None, fallback=None,
                  clock=lambda: datetime.now(timezone.utc)):
         self.provider = provider
         self.coverage = coverage
+        self.fallback = fallback
         self.clock = clock
         self.cache = MemoryEstimateCache() if cache is None else cache
         self._lock = Lock()
         self._pending: dict[CacheKey, Future] = {}
 
     def estimate(self, pairs: Iterable[TravelPair], network_version: str) -> tuple[Estimate, ...]:
+        estimates = self._estimate(pairs, network_version)
+        if self.fallback is None:
+            return estimates
+        missing = [edge.pair for edge in estimates if edge.reason == "OUTSIDE_SERVICE_POLYGON"]
+        fallback = self.fallback.estimates(missing, network_version, self.clock())
+        return tuple(fallback.get(edge.pair, edge) for edge in estimates)
+
+    def _estimate(self, pairs: Iterable[TravelPair], network_version: str) -> tuple[Estimate, ...]:
         pairs = tuple(pairs)
         now = self.clock()
         if network_version != self.provider.network_version:
@@ -100,6 +109,13 @@ class TravelEstimator:
 
         return geometry(self, tuple(ordered_points), network_version)
 
+    def geometry_for_estimate(self, estimate):
+        from backend.routing.geometry.service import geometry_for_estimate
+
+        if self.fallback is not None and estimate.source == self.fallback.source:
+            return self.fallback.shape(estimate)
+        return geometry_for_estimate(self.provider, estimate)
+
     def _calculate(self, pairs, now):
         provider = self.provider
 
@@ -109,7 +125,7 @@ class TravelEstimator:
 
         resolved, points, table_pairs = {}, {}, []
         for pair in pairs:
-            if pair.origin == pair.destination:
+            if pair.origin.coordinates == pair.destination.coordinates:
                 resolved[pair] = result(pair, "ok", 0, 0, source="same_location")
                 continue
             if not all(self.coverage.contains(point) for point in (pair.origin, pair.destination)):

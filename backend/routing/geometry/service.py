@@ -21,7 +21,7 @@ class LegGeometry:
 
 def geometry(estimator, points, network_version):
     pairs = [TravelPair(a, b) for a, b in zip(points, points[1:])]
-    return tuple(geometry_for_estimate(estimator.provider, estimate)
+    return tuple(estimator.geometry_for_estimate(estimate)
                  for estimate in estimator.estimate(pairs, network_version))
 
 

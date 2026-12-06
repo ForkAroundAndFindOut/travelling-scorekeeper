@@ -165,7 +165,9 @@ class ItineraryAssessor:
                 points.append(observation.point)
         for commitment in domain.fixed:
             points.extend((commitment.origin, commitment.destination))
-        pairs = [TravelPair(left, right) for left, right in permutations(dict.fromkeys(points), 2)]
+        # An ordered trip without fixed commitments only consumes adjacent legs.
+        legs = permutations(dict.fromkeys(points), 2) if domain.fixed else zip(points, points[1:])
+        pairs = [TravelPair(left, right) for left, right in legs]
         estimates = {edge.pair: edge for edge in self.estimator.estimate(pairs, self.network)}
         for point in points:
             same = TravelPair(point, point)

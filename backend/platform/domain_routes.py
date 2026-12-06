@@ -28,6 +28,7 @@ from backend.platform_queue.records import payload_fingerprint
 from backend.routing.matrix.models import Coverage
 from backend.routing.matrix.postgres import PostgresEstimateCache
 from backend.routing.matrix.service import TravelEstimator
+from backend.routing.providers.brouter import BRouter
 from backend.routing.providers.osrm import Osrm
 
 from .config import Settings
@@ -76,8 +77,14 @@ def make_estimator(settings: Settings, connect=None) -> TravelEstimator:
         if polygon["type"] != "Polygon" or len(polygon["coordinates"]) != 1:
             raise ValueError("OSRM coverage must be one GeoJSON Polygon with no holes")
         coverage = Coverage(tuple(map(tuple, polygon["coordinates"][0])))
-        provider = Osrm(settings.osrm_url, settings.osrm_network_version)
-        return TravelEstimator(provider, coverage, cache=PostgresEstimateCache(connect) if connect else None)
+        fallback = None
+        version = settings.osrm_network_version
+        if settings.brouter_url and settings.brouter_network_version:
+            fallback = BRouter(settings.brouter_url)
+            version = "roads-" + payload_fingerprint({"osrm": version, "brouter": settings.brouter_network_version})
+        provider = Osrm(settings.osrm_url, version)
+        return TravelEstimator(provider, coverage, cache=PostgresEstimateCache(connect) if connect else None,
+                               fallback=fallback)
     provider = Osrm("http://127.0.0.1:5000", "unconfigured", request=unavailable)
     coverage = Coverage(((-180, -90), (180, -90), (180, 90), (-180, 90), (-180, -90)))
     return TravelEstimator(provider, coverage)
@@ -137,6 +144,11 @@ def runtime_services(settings: Settings, engine) -> RuntimeServices:
         if estimator.provider.network_version == synthetic.NETWORK_VERSION:
             return discovery_models.RoadCoverage(
                 status="available", networkVersion=synthetic.NETWORK_VERSION, description=synthetic.ROAD_DESCRIPTION,
+            )
+        if estimator.fallback is not None:
+            return discovery_models.RoadCoverage(
+                status="available", networkVersion=estimator.provider.network_version,
+                description="U.S. road routing from OpenStreetMap. Individual connections are checked for each trip.",
             )
         version = settings.osrm_network_version
         if version and settings.osrm_url and settings.osrm_coverage_file:

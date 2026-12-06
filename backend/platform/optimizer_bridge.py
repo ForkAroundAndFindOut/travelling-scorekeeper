@@ -29,7 +29,6 @@ from backend.planning.validation import validator
 from backend.planning.validation.wire import read_event, read_fixed, read_plan, write_validation
 from backend.planning.windows import eligibility
 from backend.platform_queue.runner import JobFailure
-from backend.routing.geometry.service import geometry_for_estimate
 from backend.routing.matrix.models import Estimate, TravelPair
 from backend.routing.matrix.service import TravelEstimator
 from backend.routing.matrix.wire import read_estimate, read_point, write_estimate
@@ -172,7 +171,7 @@ class DirectedRoads:
         for (origin, destination), expected, estimate in zip(pairs, travel_pairs, estimates, strict=True):
             if estimate.pair != expected:
                 raise ValueError("The road estimator returned different directed endpoints.")
-            shape = geometry_for_estimate(self.estimator.provider, estimate).geojson if self.include_geometry else None
+            shape = self.estimator.geometry_for_estimate(estimate).geojson if self.include_geometry else None
             geometry = tuple(opt.Point(longitude=x, latitude=y) for x, y in shape["coordinates"]) if shape else ()
             roads.append(from_wire_road(write_estimate(estimate), origin, destination, geometry=geometry))
         return tuple(roads)
