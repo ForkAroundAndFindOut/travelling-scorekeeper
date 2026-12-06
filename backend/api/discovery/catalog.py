@@ -48,10 +48,10 @@ def distance_meters(origin: Point | None, point: Point | None) -> float | None:
     return 12_742_017.6 * asin(sqrt(min(1, max(0, chord))))
 
 
-def matches(event: Event, filters: SearchFilters) -> bool:
+def matches(event: Event, filters: SearchFilters, league_ids: tuple[str, ...]) -> bool:
     if filters.sportId is not None and event.sportId != filters.sportId:
         return False
-    if filters.leagueId is not None and filters.leagueId not in (event.leagueId, *event.competitionIds):
+    if league_ids and not set(league_ids).intersection((event.leagueId, *event.competitionIds)):
         return False
     if filters.teamId is not None and filters.teamId not in event.teamIds:
         return False
@@ -79,8 +79,9 @@ class FixtureCatalog:
         venue = self.venues.get(venue_id)
         if venue is None:
             return None
+        league_ids = filters.selected_league_ids
         return VenueDetail(venue=venue, events=[
-            event for event in self.events if event.venueId == venue_id and matches(event, filters)
+            event for event in self.events if event.venueId == venue_id and matches(event, filters, league_ids)
         ])
 
     def get_event(self, event_id: str) -> DiscoveryEvent | None:
@@ -105,7 +106,13 @@ class FixtureCatalog:
 
     def search(self, filters: SearchFilters, bbox: BBox | None, origin: Point | None,
                cursor: str | None, limit: int, page_by: PageBy) -> DiscoveryPage:
-        cursor_key = sha256(repr((self.version, filters, bbox, origin, limit, page_by)).encode()).hexdigest()[:24]
+        league_ids = filters.selected_league_ids
+        # Preserve cursors for existing requests while binding multi-league cursors to the effective set.
+        cursor_filters = filters.model_copy(update={"leagueId": league_ids[0] if len(league_ids) == 1 else None})
+        cursor_query = (self.version, cursor_filters, bbox, origin, limit, page_by)
+        if len(league_ids) > 1:
+            cursor_query += (league_ids,)
+        cursor_key = sha256(repr(cursor_query).encode()).hexdigest()[:24]
         offset = 0
         if cursor is not None:
             try:
@@ -122,7 +129,7 @@ class FixtureCatalog:
         unlocated: list[DiscoveryEvent] = []
 
         for event in self.events:
-            if not matches(event, filters):
+            if not matches(event, filters, league_ids):
                 continue
             venue = self.venues.get(event.venueId) if event.venueId is not None else None
             if venue is None or venue.point is None:
@@ -163,7 +170,7 @@ class FixtureCatalog:
             venues=map_venues[offset:stop] if page_by == "venues" else [],
             events=page_events,
             unlocated=unlocated[offset:stop],
-            coverage=[coverage for coverage in self.coverage if filters.leagueId in (None, coverage.leagueId)],
+            coverage=[coverage for coverage in self.coverage if not league_ids or coverage.leagueId in league_ids],
             roadCoverage=self.roads,
             nextCursor=urlsafe_b64encode(f"{cursor_key}:{stop}".encode()).decode() if has_more else None,
         )

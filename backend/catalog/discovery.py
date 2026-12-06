@@ -16,8 +16,10 @@ class DiscoveryCatalog:
 
     @staticmethod
     def _filters(value):
-        raw = value.model_dump(mode="json", exclude_none=True)
-        for field in ("sportId", "leagueId", "teamId"):
+        raw = value.model_dump(mode="json", exclude_none=True, exclude={"leagueId", "leagueIds"})
+        if value.selected_league_ids:
+            raw["leagueIds"] = list(value.selected_league_ids)
+        for field in ("sportId", "teamId"):
             if field in raw:
                 raw[field + "s"] = [raw.pop(field)]
         return raw
@@ -38,6 +40,7 @@ class DiscoveryCatalog:
                 "id", "name", "sportId", "leagueId", "seasonId", "venueId", "venueTimeZone",
                 "localDate", "startUtc", "endUtc", "timeConfidence",
             )},
+            competitionIds=event.get("competitionIds", ()),
             teamIds=tuple(p["teamId"] for p in event["participants"] or [] if p.get("teamId")),
             status=event["gameStatus"], neutral=event["neutralSite"], revision=str(event["revision"]),
             attribution=event["rightsReference"],
@@ -91,8 +94,10 @@ class DiscoveryCatalog:
         def badges(groups):
             return [self.models.LocatedVenue(
                 venue=self._venue(row["venue"]), distanceMeters=row["distanceMeters"], eventCount=row["eventCount"],
+                eventIds=row["eventIds"],
             ) for row in groups]
 
+        league_ids = filters.selected_league_ids
         coverage = self._coverage(page)
         return self.models.DiscoveryPage(
             catalogVersion=page["catalogVersion"], totalEvents=page["matchingEventCount"],
@@ -101,7 +106,7 @@ class DiscoveryCatalog:
             events=[self._row(row["event"], row["venue"], row["distanceMeters"]) for row in page["events"]],
             unlocated=[self._row(event, None) for event in page["unlocatedEvents"]],
             nextCursor=page["nextCursor"],
-            coverage=[row for row in coverage if filters.leagueId in (None, row.leagueId)],
+            coverage=[row for row in coverage if not league_ids or row.leagueId in league_ids],
             roadCoverage=self.road_coverage(),
         )
 

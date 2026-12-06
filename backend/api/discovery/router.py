@@ -52,6 +52,7 @@ def search_filters(
     sportId: str | None = None,
     leagueId: str | None = None,
     teamId: str | None = None,
+    leagueIds: Annotated[list[str] | None, Query()] = None,
 ) -> SearchFilters:
     instant_shape = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)"
     for name, value in (("fromUtc", fromUtc), ("untilUtc", untilUtc)):
@@ -64,6 +65,7 @@ def search_filters(
         return SearchFilters.model_validate(dict(
             fromUtc=fromUtc, untilUtc=untilUtc, localDateFrom=localDateFrom,
             localDateThrough=localDateThrough, sportId=sportId, leagueId=leagueId, teamId=teamId,
+            leagueIds=leagueIds or (),
         ))
     except ValidationError as error:
         message = str(error.errors()[0].get("ctx", {}).get("error", "Invalid discovery filters."))

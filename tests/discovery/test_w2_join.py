@@ -1,6 +1,7 @@
 """Run when the released W2 source and its synthetic fixture are available."""
 
 import os
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from backend.ingestion.schedules.fixture import FixtureProvider
 from backend.ingestion.schedules.partition import Partition, retrieve
 from backend.ingestion.schedules.publication import CanonicalPublisher
 from backend.ingestion.schedules.storage import SQLiteStore
+from backend.platform import synthetic
 
 
 def test_w2_publication_through_w3_catalog_port():
@@ -56,5 +58,58 @@ def test_w2_publication_through_w3_catalog_port():
         assert all(row.event.startUtc for row in untimed_not_requested.events + untimed_not_requested.unlocated)
         with pytest.raises(InvalidCursor):
             reader.search(filters, (-80, 34, -77, 37), point, page.nextCursor, 1, "venues")
+    finally:
+        store.close()
+
+
+def test_w2_alias_matches_located_unresolved_and_optimizer_candidates():
+    root = Path(os.environ.get("W3_W2_FIXTURE_ROOT", Path(__file__).resolve().parents[2]))
+    provider = FixtureProvider(root / "tests" / "ingestion" / "fixtures" / "synthetic-schedules.json")
+    scope = Partition("ncaa-mbb", "2027", "regular", date(2026, 12, 3), date(2026, 12, 7))
+    alias = "synthetic-companion-competition"
+    batch = retrieve(provider, scope)
+    aliased = {"synthetic-01", "synthetic-04"}
+    events = tuple(
+        {**event, "competitionIds": [*event["competitionIds"], alias]}
+        if event["sourceEventId"] in aliased else event for event in batch.events
+    )
+    store = SQLiteStore(":memory:")
+    try:
+        publisher = CanonicalPublisher(store)
+        synthetic.seed(publisher)
+        publisher.publish(provider, scope, replace(batch, events=events), retrieved_at=synthetic.CLOCK,
+                          reference=provider.reference(scope))
+        reader = CatalogReader(store)
+        catalog = create_w2_catalog(
+            reader, clock=lambda: synthetic.CLOCK,
+            road_coverage=lambda: RoadCoverage(status="unavailable", description="Synthetic road service offline"),
+        )
+        filters = SearchFilters(leagueIds=[alias, "synthetic-football"])
+        page = catalog.search(filters, None, None, None, 1, "events")
+        assert (page.totalEvents, page.totalVenues, page.totalUnlocated) == (2, 2, 1)
+        assert [row.event.name for row in page.unlocated] == ["Synthetic Venue Pending"]
+        reordered = SearchFilters(leagueId=alias, leagueIds=["synthetic-football", alias])
+        second = catalog.search(reordered, None, None, page.nextCursor, 1, "events")
+        assert {page.events[0].event.name, second.events[0].event.name} == {
+            "Synthetic Arena Game 1", "Synthetic Raleigh Football",
+        }
+        with pytest.raises(InvalidCursor):
+            catalog.search(SearchFilters(leagueId=alias), None, None, page.nextCursor, 1, "events")
+        venue_page = catalog.search(filters, None, None, None, 100, "venues")
+        assert {row.venue.name for row in venue_page.venues} == {"Synthetic Arena", "Synthetic Raleigh Field"}
+        arena = next(row.venue for row in venue_page.venues if row.venue.name == "Synthetic Arena")
+        assert [event.name for event in catalog.get_venue(arena.id, filters).events] == ["Synthetic Arena Game 1"]
+        covered = catalog.search(SearchFilters(leagueIds=["ncaa-mbb", "synthetic-football"]),
+                                 None, None, None, 100, "events").coverage
+        assert {row.leagueId for row in covered} == {"ncaa-mbb", "synthetic-football"}
+        assert {row.leagueId for row in catalog.data_health().coverage} == {
+            "ncaa-mbb", "synthetic-football", "synthetic-basketball",
+        }
+
+        snapshot = reader.candidate_snapshot({}, {"leagueIds": list(filters.leagueIds)}, [], as_of=synthetic.CLOCK)
+        assert {item["event"]["name"] for item in snapshot["candidates"]} == {
+            "Synthetic Arena Game 1", "Synthetic Raleigh Football",
+        }
+        assert [item["reason"] for item in snapshot["excluded"]] == ["unresolved_venue"]
     finally:
         store.close()

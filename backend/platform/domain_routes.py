@@ -152,11 +152,18 @@ def runtime_services(settings: Settings, engine) -> RuntimeServices:
     @workspace.get("/workspace/options")
     def options():
         all_sports, leagues, teams = {}, {}, {}
+        league_labels = {
+            "ncaa-fbs": "NCAA FBS football", "ncaa-fcs": "NCAA FCS football",
+            "ncaa-mbb": "NCAA Division I men's basketball",
+        }
         for event in catalog_reader.health_facts()["events"]:
             sport = event["sportId"]
             league = event["leagueId"]
             all_sports[sport] = sport.replace("_", " ").title()
-            leagues[league] = {"ncaa-fbs": "NCAA FBS football", "ncaa-mbb": "NCAA Division I men's basketball"}.get(league, league)
+            leagues[league] = league_labels.get(league, league)
+            for competition in event.get("competitionIds") or ():
+                if competition in league_labels:
+                    leagues[competition] = league_labels[competition]
             names = event["name"].split(" vs ", 1)
             labels = dict(zip(("away", "home"), names)) if len(names) == 2 else {}
             for participant in event.get("participants") or []:

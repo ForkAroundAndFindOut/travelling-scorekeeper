@@ -54,6 +54,39 @@ def test_filters_and_international_neutral_detail_ignore_road_bounds():
     assert CLIENT.get("/events/unknown").status_code == 404
 
 
+def test_repeated_league_filters_apply_to_events_venues_and_coverage():
+    league_ids = ["campus-football", "regional-playoffs", "empty-league"]
+    params = WINDOW | LOCAL | {"leagueIds": league_ids, "limit": 1}
+    page = CLIENT.get("/events", params=params).json()
+    assert (page["totalEvents"], page["totalVenues"], page["totalUnlocated"]) == (2, 2, 1)
+    assert page["events"][0]["event"]["id"] == "fixture-a"
+    assert page["unlocated"][0]["event"]["id"] == "fixture-h"
+    assert {row["leagueId"] for row in page["coverage"]} == {"campus-football", "empty-league"}
+
+    cursor_params = params | {"cursor": page["nextCursor"]}
+    same_leagues = [*reversed(league_ids), "regional-playoffs"]
+    next_page = CLIENT.get("/events", params=cursor_params | {"leagueIds": same_leagues}).json()
+    assert next_page["events"][0]["event"]["id"] == "fixture-d"
+    changed_leagues = CLIENT.get("/events", params=cursor_params | {"leagueIds": league_ids[:-1]})
+    assert changed_leagues.status_code == 422 and changed_leagues.json()["code"] == "INVALID_CURSOR"
+
+    venues = CLIENT.get("/venues", params=params).json()
+    assert {row["venue"]["id"] for row in venues["mapVenues"]} == {"fixture-court", "fixture-field"}
+    detail = CLIENT.get("/venues/fixture-court", params=params).json()
+    assert [event["id"] for event in detail["events"]] == ["fixture-a"]
+
+
+def test_legacy_league_filter_uses_the_same_matching_and_cursor_as_repeated_filter():
+    params = WINDOW | LOCAL | {"limit": 1}
+    legacy = CLIENT.get("/events", params=params | {"leagueId": "campus-hoops"}).json()
+    repeated = CLIENT.get("/events", params=params | {"leagueIds": ["campus-hoops"]}).json()
+    assert legacy == repeated and legacy["nextCursor"]
+    mixed = CLIENT.get("/events", params=params | {
+        "leagueId": "regional-playoffs", "leagueIds": ["campus-football"],
+    }).json()
+    assert (mixed["totalEvents"], mixed["totalUnlocated"]) == (2, 1)
+
+
 def test_unknown_and_verified_empty_are_separate():
     result = CLIENT.get("/discovery/data-health").json()
     empty, unavailable = result["coverage"][2:]

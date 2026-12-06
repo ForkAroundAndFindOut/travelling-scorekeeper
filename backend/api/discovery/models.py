@@ -19,6 +19,14 @@ class SearchFilters(BaseModel):
     sportId: str | None = None
     leagueId: str | None = None
     teamId: str | None = None
+    leagueIds: tuple[str, ...] = Field(default=(), repr=False)
+
+    @property
+    def selected_league_ids(self) -> tuple[str, ...]:
+        identifiers = set(self.leagueIds)
+        if self.leagueId is not None:
+            identifiers.add(self.leagueId)
+        return tuple(sorted(identifiers))
 
     @model_validator(mode="after")
     def validate_window(self):

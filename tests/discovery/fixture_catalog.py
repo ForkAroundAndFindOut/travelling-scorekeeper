@@ -33,11 +33,11 @@ VENUES = {
 
 
 def event(identifier, name, venue_id, start, *, teams=("owls", "foxes"), league="campus-hoops",
-          day="2026-12-04", neutral=False, location=None):
+          competitions=(), day="2026-12-04", neutral=False, location=None):
     venue = VENUES.get(venue_id)
     return Event(
         id=identifier, name=name, sportId="football" if league == "campus-football" else "basketball",
-        leagueId=league, seasonId="synthetic-2026", teamIds=teams, venueId=venue_id,
+        leagueId=league, competitionIds=competitions, seasonId="synthetic-2026", teamIds=teams, venueId=venue_id,
         locationLabel=location, venueTimeZone=venue.timeZone if venue else None, localDate=day,
         startUtc=start, timeConfidence="confirmed" if start else "tbd", status="scheduled",
         neutral=neutral, revision=1, attribution=ATTRIBUTION,
@@ -45,7 +45,8 @@ def event(identifier, name, venue_id, start, *, teams=("owls", "foxes"), league=
 
 
 EVENTS = (
-    event("fixture-a", "Pine Campus opener", "fixture-court", "2026-12-04T22:00:00Z"),
+    event("fixture-a", "Pine Campus opener", "fixture-court", "2026-12-04T22:00:00Z",
+          competitions=("regional-playoffs",)),
     event("fixture-b", "Pine Campus evening game", "fixture-court", "2026-12-05T00:00:00Z"),
     event("fixture-c", "Pine Campus date-only game", "fixture-court", None),
     event("fixture-d", "Pine Campus football", "fixture-field", "2026-12-05T18:00:00Z",
@@ -57,7 +58,8 @@ EVENTS = (
     event("fixture-g", "London neutral game", "fixture-overseas", "2026-12-05T13:00:00Z",
           teams=("otters", "owls"), day="2026-12-05", neutral=True),
     event("fixture-h", "Regional playoff", None, "2026-12-05T21:00:00Z",
-          teams=("rivers", "foxes"), day="2026-12-05", location="Triangle region · venue unresolved"),
+          teams=("rivers", "foxes"), competitions=("regional-playoffs",), day="2026-12-05",
+          location="Triangle region · venue unresolved"),
     event("fixture-i", "Unannounced date", None, None, day=None, location="Host pending"),
 )
 

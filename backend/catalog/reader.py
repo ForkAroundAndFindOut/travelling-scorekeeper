@@ -63,10 +63,15 @@ def _filter_times(filters):
 
 
 def _matches(event, filters, ranges):
-    for field, key in (("sportId", "sportIds"), ("leagueId", "leagueIds"), ("seasonId", "seasonIds")):
+    for field, key in (("sportId", "sportIds"), ("seasonId", "seasonIds")):
         if filters.get(key) and event.get(field) not in filters[key]:
             return False
-    if filters.get("competitionIds") and not set(event["competitionIds"]).intersection(filters["competitionIds"]):
+    competition_ids = event.get("competitionIds") or ()
+    if filters.get("leagueIds") and not set(filters["leagueIds"]).intersection(
+        (event.get("leagueId"), *competition_ids)
+    ):
+        return False
+    if filters.get("competitionIds") and not set(competition_ids).intersection(filters["competitionIds"]):
         return False
     if filters.get("teamIds") and not set(filters["teamIds"]).intersection(
         member.get("teamId") for member in event.get("participants") or []
@@ -131,6 +136,7 @@ class CatalogReader:
             elif _contains(bbox, venue["point"]):
                 grouped.setdefault(venue["id"], []).append(event)
         groups = [{"venue": venues[venue_id], "events": games, "eventCount": len(games),
+                   "eventIds": sorted(event["id"] for event in games),
                    "distanceMeters": _distance(origin, venues[venue_id]["point"])}
                   for venue_id, games in grouped.items()]
         groups.sort(key=lambda group: (group["distanceMeters"] or 0, group["venue"]["id"]))
