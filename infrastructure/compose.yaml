@@ -1,0 +1,123 @@
+name: travelling-scorekeeper
+
+x-python: &python
+  image: travelling-scorekeeper/python:dev
+  build:
+    context: ..
+    dockerfile: infrastructure/docker/backend.Dockerfile
+  init: true
+  networks: [platform]
+
+x-database-environment: &database-environment
+  DATABASE_URL: postgresql+psycopg://scorekeeper:${POSTGRES_PASSWORD:-scorekeeper_local}@db:5432/scorekeeper
+
+x-application-environment: &application-environment
+  <<: *database-environment
+  SCOREKEEPER_MODE: ${SCOREKEEPER_MODE:-fixture}
+  SCOREKEEPER_OWNER_ID: ${SCOREKEEPER_OWNER_ID:-local-owner}
+  SCOREKEEPER_TOKEN: ${SCOREKEEPER_TOKEN:-}
+  SCOREKEEPER_SECURE_COOKIE: '${SCOREKEEPER_SECURE_COOKIE:-0}'
+  OSRM_URL: ${OSRM_URL:-http://osrm-stub:5000}
+  OSRM_NETWORK_VERSION: ${OSRM_NETWORK_VERSION:-}
+  OSRM_COVERAGE_FILE: ${OSRM_COVERAGE_FILE:-}
+
+services:
+  db:
+    image: postgis/postgis:16-3.7@sha256:598aed6d6c562b21e071701e6f8ac3092eece7ae332418347025f9e38bcb351f
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: scorekeeper
+      POSTGRES_USER: scorekeeper
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scorekeeper_local}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, scorekeeper, -d, scorekeeper]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [platform]
+
+  migrate:
+    <<: *python
+    environment: *database-environment
+    command: [python, -m, alembic, upgrade, head]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *python
+    environment: *application-environment
+    command: [python, -m, uvicorn, backend.platform.app:app, --host, 0.0.0.0, --port, '8000', --no-access-log]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      osrm-stub:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  worker:
+    <<: *python
+    environment: *application-environment
+    command: [python, -m, backend.platform.worker]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      osrm-stub:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/web.Dockerfile
+    init: true
+    environment:
+      SCOREKEEPER_API_TARGET: http://api:8000
+      VITE_SCOREKEEPER_BASEMAP: ${VITE_SCOREKEEPER_BASEMAP:-}
+    ports:
+      - '127.0.0.1:${SCOREKEEPER_WEB_PORT:-5173}:5173'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5173/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [edge, platform]
+
+  osrm-stub:
+    <<: *python
+    command: [python, infrastructure/docker/osrm_stub.py, --host, 0.0.0.0, --port, '5000']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  osrm-graph:
+    profiles: [graph]
+    image: ghcr.io/project-osrm/osrm-backend@sha256:b1ca5d72da456e82f81b8732a095c2357b00710099efa844040d1eb40b4b5386
+    platform: linux/amd64
+    command: [osrm-routed, --algorithm, ch, --max-table-size, '50', /routing/region.osrm]
+    volumes:
+      - type: bind
+        source: ${OSRM_GRAPH_DIRECTORY:-../.local/osrm}
+        target: /routing
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [platform]
+
+networks:
+  edge: {}
+  platform:
+    internal: true
+
+volumes:
+  db-data:

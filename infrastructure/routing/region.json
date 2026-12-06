@@ -1,0 +1,21 @@
+{
+  "id": "carolinas-southern-virginia-v1",
+  "graphClipBounds": [-84.7, 32.0, -74.9, 39.5],
+  "serviceRing": [[-81.8, 33.6], [-76.4, 33.6], [-76.4, 37.8], [-81.8, 37.8], [-81.8, 33.6]],
+  "snapToleranceMeters": 200,
+  "maxTableCoordinates": 50,
+  "sources": [
+    {
+      "url": "https://download.geofabrik.de/north-america/us/north-carolina-261101.osm.pbf",
+      "md5": "79fca8e9e03d4755d3bd9ae4f313c56a"
+    },
+    {
+      "url": "https://download.geofabrik.de/north-america/us/south-carolina-261101.osm.pbf",
+      "md5": "bf30b7f80af0fc8c8856997ebbde7473"
+    },
+    {
+      "url": "https://download.geofabrik.de/north-america/us/virginia-261101.osm.pbf",
+      "md5": "354a24dbb00bf37f5b9ff6fd4e5ffcf7"
+    }
+  ]
+}

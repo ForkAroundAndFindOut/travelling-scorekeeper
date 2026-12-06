@@ -1,0 +1,216 @@
+{
+  "synthetic": true,
+  "assetVersion": "synthetic-w1-w2-v1",
+  "partitions": [
+    {
+      "scope": {
+        "competitionId": "ncaa-mbb",
+        "seasonId": "2027",
+        "phase": "regular",
+        "from": "2026-12-03",
+        "until": "2026-12-07",
+        "timeZone": "UTC"
+      },
+      "status": "complete",
+      "sourceUpdatedAt": "2026-12-03T12:00:00Z",
+      "expectedCount": 4,
+      "reference": {
+        "scope": {
+          "competitionId": "ncaa-mbb",
+          "seasonId": "2027",
+          "phase": "regular",
+          "from": "2026-12-03",
+          "until": "2026-12-07",
+          "timeZone": "UTC"
+        },
+        "sourceId": "synthetic:independent-enumeration",
+        "publishedCount": 4,
+        "evidenceReference": "synthetic:slate-snapshot",
+        "verifiedAt": "2026-12-03T11:00:00Z",
+        "entries": [
+          {
+            "referenceId": "synthetic-enumerated-1",
+            "sourceEventId": "synthetic-01"
+          },
+          {
+            "referenceId": "synthetic-enumerated-2",
+            "sourceEventId": "synthetic-02"
+          },
+          {
+            "referenceId": "synthetic-enumerated-3",
+            "sourceEventId": "synthetic-03"
+          },
+          {
+            "referenceId": "synthetic-enumerated-4",
+            "sourceEventId": "synthetic-04"
+          }
+        ]
+      },
+      "pages": [
+        {
+          "events": [
+            {
+              "sportId": "basketball",
+              "leagueId": "ncaa-mbb",
+              "seasonId": "2027",
+              "competitionIds": [
+                "ncaa-mbb"
+              ],
+              "phase": "regular",
+              "eventKind": "game",
+              "participants": [
+                {
+                  "teamId": "synthetic-a",
+                  "role": "home"
+                },
+                {
+                  "teamId": "synthetic-b",
+                  "role": "away"
+                }
+              ],
+              "gameStatus": "scheduled",
+              "conditional": false,
+              "neutralSite": false,
+              "localDate": "2026-12-04",
+              "startUtc": "2026-12-05T00:00:00Z",
+              "endUtc": "2026-12-05T02:00:00Z",
+              "timeConfidence": "confirmed",
+              "sourceUpdatedAt": "2026-12-03T12:00:00Z",
+              "sourceEventId": "synthetic-01",
+              "name": "Synthetic Arena Game 1",
+              "sourceVenueId": "synthetic-arena"
+            },
+            {
+              "sportId": "basketball",
+              "leagueId": "ncaa-mbb",
+              "seasonId": "2027",
+              "competitionIds": [
+                "ncaa-mbb"
+              ],
+              "phase": "regular",
+              "eventKind": "game",
+              "participants": [
+                {
+                  "teamId": "synthetic-a",
+                  "role": "home"
+                },
+                {
+                  "teamId": "synthetic-b",
+                  "role": "away"
+                }
+              ],
+              "gameStatus": "scheduled",
+              "conditional": true,
+              "neutralSite": false,
+              "localDate": "2026-12-06",
+              "startUtc": null,
+              "endUtc": null,
+              "timeConfidence": "tbd",
+              "sourceUpdatedAt": "2026-12-03T12:00:00Z",
+              "sourceEventId": "synthetic-02",
+              "name": "Synthetic Arena Game 2",
+              "sourceVenueId": "synthetic-arena"
+            }
+          ],
+          "venues": [
+            {
+              "externalId": "synthetic-arena",
+              "name": "Synthetic Arena",
+              "city": "Durham",
+              "region": "NC",
+              "country": "US",
+              "address": "1 Synthetic Campus Road",
+              "point": {
+                "latitude": 36.001,
+                "longitude": -78.9
+              },
+              "timeZone": "America/New_York",
+              "evidence": "synthetic:verified-venue-a"
+            }
+          ]
+        },
+        {
+          "events": [
+            {
+              "sportId": "basketball",
+              "leagueId": "ncaa-mbb",
+              "seasonId": "2027",
+              "competitionIds": [
+                "ncaa-mbb"
+              ],
+              "phase": "regular",
+              "eventKind": "game",
+              "participants": [
+                {
+                  "teamId": "synthetic-a",
+                  "role": "home"
+                },
+                {
+                  "teamId": "synthetic-b",
+                  "role": "away"
+                }
+              ],
+              "gameStatus": "scheduled",
+              "conditional": false,
+              "neutralSite": true,
+              "localDate": "2026-12-05",
+              "startUtc": "2026-12-05T20:00:00Z",
+              "endUtc": "2026-12-05T22:00:00Z",
+              "timeConfidence": "confirmed",
+              "sourceUpdatedAt": "2026-12-03T12:00:00Z",
+              "sourceEventId": "synthetic-03",
+              "name": "Synthetic Neutral London Fixture",
+              "sourceVenueId": "synthetic-london"
+            },
+            {
+              "sportId": "basketball",
+              "leagueId": "ncaa-mbb",
+              "seasonId": "2027",
+              "competitionIds": [
+                "ncaa-mbb"
+              ],
+              "phase": "regular",
+              "eventKind": "game",
+              "participants": [
+                {
+                  "teamId": "synthetic-a",
+                  "role": "home"
+                },
+                {
+                  "teamId": "synthetic-b",
+                  "role": "away"
+                }
+              ],
+              "gameStatus": "scheduled",
+              "conditional": false,
+              "neutralSite": false,
+              "localDate": "2026-12-04",
+              "startUtc": "2026-12-05T00:00:00Z",
+              "endUtc": "2026-12-05T02:00:00Z",
+              "timeConfidence": "confirmed",
+              "sourceUpdatedAt": "2026-12-03T12:00:00Z",
+              "sourceEventId": "synthetic-04",
+              "name": "Synthetic Venue Pending",
+              "sourceVenueId": null
+            }
+          ],
+          "venues": [
+            {
+              "externalId": "synthetic-london",
+              "name": "Synthetic London Arena",
+              "city": "London",
+              "country": "GB",
+              "address": "1 Synthetic High Street",
+              "point": {
+                "latitude": 51.51,
+                "longitude": -0.11
+              },
+              "timeZone": "Europe/London",
+              "evidence": "synthetic:verified-venue-b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

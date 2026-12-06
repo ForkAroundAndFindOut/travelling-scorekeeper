@@ -1,0 +1,15 @@
+{
+  "id": "nc-southern-virginia-playtest-v1",
+  "graphClipBounds": [-81.25, 34.8, -77.0, 37.7],
+  "serviceRing": [[-81.03, 35.0], [-77.17, 35.0], [-77.17, 37.57], [-81.03, 37.57], [-81.03, 35.0]],
+  "snapToleranceMeters": 200,
+  "maxTableCoordinates": 50,
+  "sources": [
+    {
+      "provider": "OpenStreetMap US SliceOSM",
+      "taskId": "7eb52a30-d17b-4b47-aab6-35ebb9cd8b43",
+      "url": "https://slice.openstreetmap.us/files/7eb52a30-d17b-4b47-aab6-35ebb9cd8b43.osm.pbf",
+      "rights": "https://www.openstreetmap.org/copyright"
+    }
+  ]
+}

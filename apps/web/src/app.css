@@ -1,0 +1,78 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #1a2822;
+  background: #f8f7f1;
+  color-scheme: light;
+}
+
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #a45611; outline-offset: 3px; }
+.sk-skip {
+  position: fixed;
+  left: 1rem;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem;
+  color: #162d26;
+  background: white;
+  transform: translateY(-150%);
+}
+.sk-skip:focus { transform: none; }
+.sk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  row-gap: .7rem;
+  padding: .95rem clamp(1rem, 3vw, 2.5rem);
+  color: #fbfaef;
+  background: #162d26;
+}
+.sk-brand { font-weight: 720; font-size: 1.25rem; }
+.sk-mode { font-size: .86rem; color: #eddfb7; }
+.sk-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid #d8dad1;
+  background: #fffefa;
+}
+.sk-nav button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  min-height: 44px;
+  padding: .6rem .2rem;
+  color: #23382c;
+}
+.sk-nav button[aria-current="page"] { border-color: #225642; font-weight: 700; }
+.sk-account {
+  max-width: 32rem;
+  margin: 3rem auto;
+  padding-inline: 1rem;
+}
+.sk-account form { display: grid; gap: .7rem; }
+.sk-account input, .sk-account button, .sk-logout { min-height: 44px; padding-inline: .75rem; }
+.sk-account button, .sk-logout {
+  border-radius: .35rem;
+  border: 1px solid #366554;
+  background: #225642;
+  color: white;
+}
+.sk-detail {
+  position: fixed;
+  inset: auto clamp(0.75rem, 3vw, 2rem) 1rem auto;
+  z-index: 20;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: 75vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 1rem;
+  background: #fffefa;
+  border: 1px solid #aebeb3;
+  border-radius: .5rem;
+  box-shadow: 0 .4rem 1.8rem #162d2633;
+}

@@ -1,0 +1,17 @@
+services:
+  api:
+    environment:
+      OSRM_URL: http://osrm-graph:5000
+      OSRM_COVERAGE_FILE: /routing-coverage/coverage.geojson
+    volumes: &coverage
+      - type: bind
+        source: ${OSRM_GRAPH_DIRECTORY:-../.local/osrm}/coverage.geojson
+        target: /routing-coverage/coverage.geojson
+        read_only: true
+        bind:
+          create_host_path: false
+  worker:
+    environment:
+      OSRM_URL: http://osrm-graph:5000
+      OSRM_COVERAGE_FILE: /routing-coverage/coverage.geojson
+    volumes: *coverage

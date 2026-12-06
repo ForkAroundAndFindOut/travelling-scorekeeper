@@ -1,0 +1,17 @@
+# W4 · Regional OSRM and road estimates
+
+**Objective.** Supply deterministic road-network times, distances and selected-leg geometry for driving, with a versioned cache and explicit failure states. Prototype uses one self-hosted regional OSM graph. Start the OSRM spike in parallel with source and venue feasibility at M0.
+
+**Write ownership.** `backend/routing/{providers,matrix,geometry}/**`, `backend/api/routing/**`, `infrastructure/routing/**`, `tests/routing/**` and travel-edge migration drafts. W0 wires containers. W5 owns buffering, constraints and feasibility. W8 owns candidate/corridor policy.
+
+| Task | Prerequisite | Deliverable and local verification |
+| --- | --- | --- |
+| W4.1 Prove a regional graph | Selected regional extract | Reproducible OSRM extract/profile/graph build and health command. Run Table and Route services on in-region fixtures and a point outside the approved region. Record image, profile, extract checksum and graph bounds. |
+| W4.2 Estimate and cache | W4.1 plus v1 `TravelEstimator` | Build ordered-pair batching from distinct points, using OSRM Table `annotations=distance,duration`. Store eligible successful results with network and coordinate versions, collapse concurrent equivalent requests and keep timeout/no-path/outside-coverage typed. |
+| W4.3 Serve road geometry | W4.2, versioned catalog points | Use OSRM Route for selected itinerary legs, trace source/geometry version and expose `POST /routes/estimate`. Serve directed edges and compact GeoJSON. Verify both directions, same endpoint, a version invalidation, unsupported locations and graceful outage. |
+
+**Contracts.** `TravelEstimator.estimate` returns base meters/seconds only. W5 applies travel contingency and feasibility rules. Validate snap distance against a configured tolerance before trusting a near-boundary result. An OSRM null cell is unroutable for that network. Disable straight-line `fallback_speed` for feasibility. Cache the sparse directed matrix only from routing sources with compatible storage rights. Runtime exploration uses zero paid routing calls. On-demand traffic verification, if approved later, uses a separate provider, presentation and retention policy. [OSRM HTTP API](https://project-osrm.org/docs/v5.24.0/api/) · [OSM license](https://www.openstreetmap.org/copyright) · [Google Routes policies](https://developers.google.com/maps/documentation/routes/policies)
+
+**Acceptance and handoff.** W5 gets tested typed base estimates and an annotated road fixture. W8 gets matrix batching limits and graph bounds. W3 gets GeoJSON contracts. W0 gets rebuild instructions, attribution, connectivity checks and measured cold/warm latency. Compare with fixture tolerances or pinned graph outputs. Exact travel time is a planning estimate.
+
+**Boundary and geometry checks.** Distinguish the published service area from a padded routing graph. Use routable entrance and version when available. Return out_of_coverage for unsupported endpoints, no_route for confirmed disconnected eligible pairs and unavailable for failed computation. Isolate a bad point in a mixed table batch and return unaffected pairs. Exercise opposite banks, boundary clipping and a failed snap. Pin snapped endpoints/profile/network per directed leg for both Table and Route. Table distance follows the fastest path. Compare each rendered leg with the same pinned leg estimate within the recorded rounding tolerance; flag disagreement before showing geometry.

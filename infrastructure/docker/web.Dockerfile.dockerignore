@@ -1,0 +1,9 @@
+*
+!apps/
+!apps/web/
+!apps/web/**
+!contracts/
+!contracts/**
+**/node_modules
+**/dist
+**/.env*

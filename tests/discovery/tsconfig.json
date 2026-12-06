@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "strict": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "skipLibCheck": true,
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"],
+      "geojson": ["./node_modules/@types/geojson"],
+      "maplibre-gl": ["./node_modules/maplibre-gl/dist/maplibre-gl.d.ts"]
+    }
+  },
+  "include": ["demo.tsx", "../../apps/web/src/discovery", "../../apps/web/src/map", "../../apps/web/src/pins"]
+}

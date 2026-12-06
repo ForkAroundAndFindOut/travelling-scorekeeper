@@ -1,0 +1,15 @@
+*
+!alembic.ini
+!requirements.txt
+!backend/
+!backend/**
+!contracts/
+!contracts/**
+!database/
+!database/migrations/
+!database/migrations/**
+!infrastructure/
+!infrastructure/docker/
+!infrastructure/docker/osrm_stub.py
+**/__pycache__
+**/.env*

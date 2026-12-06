@@ -1,0 +1,22 @@
+# W3 · Map and discovery workspace
+
+**Objective.** Deliver the primary map surface with a stable origin, filters, event details and independent bookmarks. Start after the fixture contract at M0. M1 integrates the live W1/W2 catalog. W6 owns event-selection behavior and shared plan state, W8 owns results comparison and route generation.
+
+**Write ownership.** `apps/web/src/{map,discovery,pins}/**`, `backend/api/{discovery,pins,origins}/**`, `backend/pins/**`, local tests and private saved-pin and named-origin migration drafts. W0 owns root layout, navigation and API client generation. W2 owns geo-query internals and W4 owns route geometry.
+
+| Task | Prerequisite | Deliverable and local verification |
+| --- | --- | --- |
+| W3.1 Show discovery shell | v1 mocked catalog | Responsive MapLibre map, date/sport/league/team controls and origin picker with map pin, device location, city/address search and saved origin support. Exercise keyboard controls and mobile detail sheet. |
+| W3.2 Wire spatial discovery | W2 search contract, first against fixtures | API and map cluster/list results, debounced viewport reads and latest-response wins. Show absolute venue time and display zone, origin straight-line distance, no-point listing, and stale/partial coverage states. Verify panning preserves origin, pins and plan selections. |
+| W3.3 Add detail and bookmarks | W3.2, v1 private storage | Venue and event panels, official parking link/status, time confidence, source attribution, navigation links from independent coordinates, venue/event pin save/load/remove. Reload and confirm selected route refs and pins have distinct state. |
+| W3.4 Receive route overlay | W8 result and W4 GeoJSON geometry | Numbered stops, responsive route visibility and legend. Test out-of-viewport stops remain in the route, and missing geometry has a readable state. |
+
+**Contracts.** Use `GET /venues`, `/events`, their detail routes, `/origins/search`, and private `GET/POST /pins`, `DELETE /pins/{id}`. Persist W6's selected events through its draft/state surface. Map selections add refs through W6 callbacks, never via provider IDs. W8 supplies selected result and W4 supplies geometry. The search request's `bbox` filters discovery only. Use licensed vector tiles and visible attribution. Keep road API calls out of map exploration. [OSM attribution and licensing](https://www.openstreetmap.org/copyright) · [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started)
+
+**Acceptance and handoff.** W0 receives browser evidence with real data at desktop/mobile sizes. Use an off-screen saved event, date-only entry, unavailable coverage region and an empty result query. Validate visible event count, sport/league/team/date filters and pin persistence. W6/W8 receive the stable launch controls and map route-overlay interface.
+
+**Workspace flow.** Keep Discovery, Compare and My routes in one workspace. W3 owns private named-origin persistence and API, exact from/until controls, zone disambiguation, settings inputs for drive/rest/contingency and the private data-health view. Bind to the shared discovery and origin ports. Test ascending origin distance, three matching events at one site, a result set larger than a page, pin/route marker states, and unlocated games. Open a new session and restore a saved origin. Test two departure times on the same date and an origin in a different zone. M3 verifies numbered stops and actual version-matched road polylines from W4 on the selected W8 result.
+
+**Coverage and travel settings.** Show complete, partial, unpublished and stale schedule status by competition independently of routing bounds. Render all qualifying venues globally, including international/neutral venues outside OSRM. If a point is missing, list the event with its unresolved location. Use whole-hour step controls for daily driving (12 default, 16 maximum) and overnight rest (8 default); show elapsed-duty warnings independently.
+
+**Coverage, expense links and reflow.** At M1 render access status, verified published count and **Unknown** for unavailable measures. Display a verified empty slate only from W2’s evidenced status. At M3 open W7’s estimate form on the assignment and line identified by W8, using W6’s draft context where applicable. At M4 verify map/list, comparison and editor actions remain reachable in the same order through a side-by-side to stacked or tabbed transition, including at 200% zoom. See the [workflow contracts](../shared-contracts.md#workflow-contracts).

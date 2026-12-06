@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "competitions": [
+    {"id":"ncaa-fbs","priority":"P0","sportId":"football","seasonYear":"start","access":"blocked","source":"SDV cfb_schedules","gap":"upstream asset rights and independent slate","fallback":"authorized school/conference files or approved CFBD"},
+    {"id":"nfl","priority":"P0","sportId":"football","seasonYear":"start","access":"authorized","source":"NFLverse distributed schedules","gap":"independent full phase coverage and supported change evidence","fallback":"authorized NFL phase supplement"},
+    {"id":"ncaa-mbb","priority":"P0","sportId":"basketball","seasonYear":"end","access":"blocked","source":"SDV mbb_schedule","gap":"upstream asset rights and independent slate","fallback":"authorized school files or approved CBBD"},
+    {"id":"nba","priority":"P0","sportId":"basketball","seasonYear":"end","access":"blocked","source":"NBA CDN ScheduleLeagueV2","gap":"written grant for planned machine collection and reuse","fallback":"authorized NBA export or approved licensed feed"},
+    {"id":"ncaa-fcs","priority":"P1","sportId":"football","seasonYear":"start","access":"blocked","source":"SDV cfb_schedules","gap":"upstream asset rights","fallback":"authorized conference files or approved CFBD"},
+    {"id":"pga","priority":"P1","sportId":"golf","seasonYear":"calendar","access":"blocked","source":"PGA Tour and majors calendars","gap":"machine reuse grant","fallback":"authorized organizer files or approved golf feed"},
+    {"id":"fifa-world-cup","priority":"P2","sportId":"soccer","seasonYear":"edition","access":"pending","source":"OpenFootball World Cup","gap":"edition asset pin and coverage","fallback":"authorized FIFA/confederation file"},
+    {"id":"uefa-champions-league","priority":"P2","sportId":"soccer","seasonYear":"end","access":"pending","source":"OpenFootball Champions League","gap":"edition asset pin and coverage","fallback":"authorized UEFA file"},
+    {"id":"uefa-euro","priority":"P2","sportId":"soccer","seasonYear":"edition","access":"pending","source":"OpenFootball EURO","gap":"edition asset pin and coverage","fallback":"authorized UEFA file"},
+    {"id":"copa-america","priority":"P2","sportId":"soccer","seasonYear":"edition","access":"pending","source":"OpenFootball Copa America","gap":"edition asset pin and coverage","fallback":"authorized CONMEBOL file"},
+    {"id":"ncaa-wbb","priority":"P3","sportId":"basketball","seasonYear":"end","access":"blocked","source":"SDV wbb_schedule","gap":"upstream asset rights","fallback":"authorized school files or approved licensed feed"},
+    {"id":"wnba","priority":"P3","sportId":"basketball","seasonYear":"calendar","access":"blocked","source":"SDV wnba_schedule","gap":"upstream asset rights","fallback":"authorized WNBA file or approved licensed feed"},
+    {"id":"tgl","priority":"Future","sportId":"golf","seasonYear":"calendar","access":"pending","source":"TGL season page","gap":"future validation","fallback":"authorized organizer file"}
+  ]
+}

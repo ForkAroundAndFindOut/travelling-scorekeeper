@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="scorekeeper-synthetic">
+  <node id="1" lat="35.7800" lon="-78.6400" version="1"/>
+  <node id="2" lat="35.7800" lon="-78.6300" version="1"/>
+  <node id="3" lat="35.7900" lon="-78.6300" version="1"/>
+  <node id="4" lat="35.7900" lon="-78.6400" version="1"/>
+  <way id="10" version="1">
+    <nd ref="1"/><nd ref="2"/><tag k="highway" v="primary"/><tag k="oneway" v="yes"/>
+  </way>
+  <way id="11" version="1">
+    <nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/><tag k="highway" v="residential"/>
+  </way>
+</osm>

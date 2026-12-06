@@ -1,0 +1,2729 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Adoption": {
+      "additionalProperties": false,
+      "properties": {
+        "jobId": {
+          "minLength": 1,
+          "title": "Jobid",
+          "type": "string"
+        },
+        "resultId": {
+          "minLength": 1,
+          "title": "Resultid",
+          "type": "string"
+        },
+        "targetDraftId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Targetdraftid"
+        },
+        "expectedDraftVersion": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expecteddraftversion"
+        },
+        "previewFingerprint": {
+          "minLength": 1,
+          "title": "Previewfingerprint",
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "minLength": 1,
+          "title": "Idempotencykey",
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId",
+        "resultId",
+        "targetDraftId",
+        "expectedDraftVersion",
+        "previewFingerprint",
+        "idempotencyKey"
+      ],
+      "title": "Adoption",
+      "type": "object"
+    },
+    "AssignmentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "minLength": 1,
+          "title": "Eventid",
+          "type": "string"
+        },
+        "sessionId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sessionid"
+        }
+      },
+      "required": [
+        "eventId"
+      ],
+      "title": "AssignmentRef",
+      "type": "object"
+    },
+    "CatalogChange": {
+      "additionalProperties": false,
+      "properties": {
+        "dedupeId": {
+          "minLength": 1,
+          "title": "Dedupeid",
+          "type": "string"
+        },
+        "eventId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Eventid"
+        },
+        "venueId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Venueid"
+        },
+        "oldVersion": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Oldversion"
+        },
+        "newVersion": {
+          "minimum": 1,
+          "title": "Newversion",
+          "type": "integer"
+        },
+        "changedFields": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Changedfields",
+          "type": "array"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Occurredat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dedupeId",
+        "eventId",
+        "venueId",
+        "oldVersion",
+        "newVersion",
+        "changedFields",
+        "occurredAt"
+      ],
+      "title": "CatalogChange",
+      "type": "object"
+    },
+    "CatalogCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "competitionId": {
+          "minLength": 1,
+          "title": "Competitionid",
+          "type": "string"
+        },
+        "seasonId": {
+          "minLength": 1,
+          "title": "Seasonid",
+          "type": "string"
+        },
+        "phase": {
+          "minLength": 1,
+          "title": "Phase",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/TimeWindow"
+        },
+        "asOf": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Asof",
+          "type": "string"
+        },
+        "sourceAccess": {
+          "enum": [
+            "available",
+            "unavailable",
+            "pending"
+          ],
+          "title": "Sourceaccess",
+          "type": "string"
+        },
+        "publishedCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publishedcount"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference"
+        },
+        "referenceVerifiedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Referenceverifiedat"
+        },
+        "matchedIds": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Matchedids"
+        },
+        "missingIds": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Missingids"
+        },
+        "extraIds": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Extraids"
+        },
+        "venueIdCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Venueidcount"
+        },
+        "venuePointCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Venuepointcount"
+        },
+        "confirmedStartCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confirmedstartcount"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "fresh": {
+          "title": "Fresh",
+          "type": "boolean"
+        },
+        "lastGoodAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lastgoodat"
+        }
+      },
+      "required": [
+        "competitionId",
+        "seasonId",
+        "phase",
+        "window",
+        "asOf",
+        "sourceAccess",
+        "publishedCount",
+        "reference",
+        "referenceVerifiedAt",
+        "matchedIds",
+        "missingIds",
+        "extraIds",
+        "venueIdCount",
+        "venuePointCount",
+        "confirmedStartCount",
+        "complete",
+        "fresh",
+        "lastGoodAt"
+      ],
+      "title": "CatalogCoverage",
+      "type": "object"
+    },
+    "Eligibility": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/AssignmentRef"
+        },
+        "status": {
+          "enum": [
+            "eligible",
+            "ineligible",
+            "unresolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "asOf": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Asof",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ref",
+        "status",
+        "asOf",
+        "reasons"
+      ],
+      "title": "Eligibility",
+      "type": "object"
+    },
+    "EventSession": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "eventId": {
+          "minLength": 1,
+          "title": "Eventid",
+          "type": "string"
+        },
+        "venueId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Venueid"
+        },
+        "localDate": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Localdate"
+        },
+        "startUtc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startutc"
+        },
+        "endUtc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endutc"
+        },
+        "timeConfidence": {
+          "enum": [
+            "confirmed",
+            "tentative",
+            "tbd"
+          ],
+          "title": "Timeconfidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "eventId",
+        "venueId",
+        "localDate",
+        "startUtc",
+        "endUtc",
+        "timeConfidence"
+      ],
+      "title": "EventSession",
+      "type": "object"
+    },
+    "FixedCommitment": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "flight",
+            "rail",
+            "custom"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "fromPoint": {
+          "$ref": "#/$defs/Point"
+        },
+        "toPoint": {
+          "$ref": "#/$defs/Point"
+        },
+        "fromZone": {
+          "title": "Fromzone",
+          "type": "string"
+        },
+        "toZone": {
+          "title": "Tozone",
+          "type": "string"
+        },
+        "departureUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Departureutc",
+          "type": "string"
+        },
+        "arrivalUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Arrivalutc",
+          "type": "string"
+        },
+        "boardingMarginSeconds": {
+          "minimum": 0,
+          "title": "Boardingmarginseconds",
+          "type": "integer"
+        },
+        "arrivalMarginSeconds": {
+          "minimum": 0,
+          "title": "Arrivalmarginseconds",
+          "type": "integer"
+        },
+        "expenseId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expenseid"
+        },
+        "billable": {
+          "title": "Billable",
+          "type": "boolean"
+        },
+        "locked": {
+          "title": "Locked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "mode",
+        "fromPoint",
+        "toPoint",
+        "fromZone",
+        "toZone",
+        "departureUtc",
+        "arrivalUtc",
+        "boardingMarginSeconds",
+        "arrivalMarginSeconds",
+        "expenseId",
+        "billable",
+        "locked"
+      ],
+      "title": "FixedCommitment",
+      "type": "object"
+    },
+    "ImportReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": {
+          "minLength": 1,
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "assetVersion": {
+          "minLength": 1,
+          "title": "Assetversion",
+          "type": "string"
+        },
+        "competitionId": {
+          "minLength": 1,
+          "title": "Competitionid",
+          "type": "string"
+        },
+        "seasonId": {
+          "minLength": 1,
+          "title": "Seasonid",
+          "type": "string"
+        },
+        "phase": {
+          "minLength": 1,
+          "title": "Phase",
+          "type": "string"
+        },
+        "partition": {
+          "$ref": "#/$defs/TimeWindow"
+        },
+        "partitionTimeZone": {
+          "title": "Partitiontimezone",
+          "type": "string"
+        },
+        "retrievedAt": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Retrievedat",
+          "type": "string"
+        },
+        "sourceUpdatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sourceupdatedat"
+        },
+        "rightsRef": {
+          "minLength": 1,
+          "title": "Rightsref",
+          "type": "string"
+        },
+        "retentionRef": {
+          "minLength": 1,
+          "title": "Retentionref",
+          "type": "string"
+        },
+        "coverageState": {
+          "enum": [
+            "complete",
+            "partial",
+            "capped",
+            "failed"
+          ],
+          "title": "Coveragestate",
+          "type": "string"
+        },
+        "inserted": {
+          "minimum": 0,
+          "title": "Inserted",
+          "type": "integer"
+        },
+        "updated": {
+          "minimum": 0,
+          "title": "Updated",
+          "type": "integer"
+        },
+        "duplicate": {
+          "minimum": 0,
+          "title": "Duplicate",
+          "type": "integer"
+        },
+        "quarantined": {
+          "minimum": 0,
+          "title": "Quarantined",
+          "type": "integer"
+        },
+        "revisions": {
+          "minimum": 0,
+          "title": "Revisions",
+          "type": "integer"
+        },
+        "lastGoodAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lastgoodat"
+        }
+      },
+      "required": [
+        "sourceId",
+        "assetVersion",
+        "competitionId",
+        "seasonId",
+        "phase",
+        "partition",
+        "partitionTimeZone",
+        "retrievedAt",
+        "sourceUpdatedAt",
+        "rightsRef",
+        "retentionRef",
+        "coverageState",
+        "inserted",
+        "updated",
+        "duplicate",
+        "quarantined",
+        "revisions",
+        "lastGoodAt"
+      ],
+      "title": "ImportReceipt",
+      "type": "object"
+    },
+    "ItineraryDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "ownerId": {
+          "minLength": 1,
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/PlanInput"
+        },
+        "travelOverrides": {
+          "items": {
+            "$ref": "#/$defs/RoadEstimate"
+          },
+          "title": "Traveloverrides",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "lastValidation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Validation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastLedger": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ledger"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "version",
+        "name",
+        "input",
+        "travelOverrides",
+        "assumptions",
+        "lastValidation",
+        "lastLedger"
+      ],
+      "title": "ItineraryDraft",
+      "type": "object"
+    },
+    "Ledger": {
+      "additionalProperties": false,
+      "properties": {
+        "financeVersion": {
+          "minLength": 1,
+          "title": "Financeversion",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "known",
+            "estimated",
+            "incomplete"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "workPayCents": {
+          "title": "Workpaycents",
+          "type": "integer"
+        },
+        "travelPayCents": {
+          "title": "Travelpaycents",
+          "type": "integer"
+        },
+        "reimbursementCents": {
+          "title": "Reimbursementcents",
+          "type": "integer"
+        },
+        "grossCents": {
+          "title": "Grosscents",
+          "type": "integer"
+        },
+        "operatingCostCents": {
+          "title": "Operatingcostcents",
+          "type": "integer"
+        },
+        "knownExpenseCents": {
+          "title": "Knownexpensecents",
+          "type": "integer"
+        },
+        "netCents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Netcents"
+        },
+        "billableSeconds": {
+          "minimum": 0,
+          "title": "Billableseconds",
+          "type": "integer"
+        },
+        "committedSeconds": {
+          "minimum": 0,
+          "title": "Committedseconds",
+          "type": "integer"
+        },
+        "netPerCommittedHourCents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Netpercommittedhourcents"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/MoneyLine"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "missingLines": {
+          "items": {
+            "$ref": "#/$defs/MissingLine"
+          },
+          "title": "Missinglines",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "financeVersion",
+        "status",
+        "workPayCents",
+        "travelPayCents",
+        "reimbursementCents",
+        "grossCents",
+        "operatingCostCents",
+        "knownExpenseCents",
+        "netCents",
+        "billableSeconds",
+        "committedSeconds",
+        "netPerCommittedHourCents",
+        "lines",
+        "missingLines",
+        "assumptions"
+      ],
+      "title": "Ledger",
+      "type": "object"
+    },
+    "MissingLine": {
+      "additionalProperties": false,
+      "properties": {
+        "expenseLineId": {
+          "minLength": 1,
+          "title": "Expenselineid",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssignmentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "expenseLineId",
+        "kind",
+        "reason"
+      ],
+      "title": "MissingLine",
+      "type": "object"
+    },
+    "MoneyLine": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "amountCents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amountcents"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "valuation": {
+          "enum": [
+            "forecast",
+            "actual",
+            "unknown"
+          ],
+          "title": "Valuation",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssignmentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "amountCents",
+        "unit",
+        "valuation"
+      ],
+      "title": "MoneyLine",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceRef": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "sourceUpdatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sourceupdatedat"
+        },
+        "rightsRef": {
+          "minLength": 1,
+          "title": "Rightsref",
+          "type": "string"
+        },
+        "fields": {
+          "additionalProperties": true,
+          "title": "Fields",
+          "type": "object"
+        }
+      },
+      "required": [
+        "sourceRef",
+        "sourceUpdatedAt",
+        "rightsRef",
+        "fields"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "OptimizationJob": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "enum": [
+                "complete",
+                "partial",
+                "no_feasible_route"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Outcome"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/PlanSnapshot"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/OptimizationResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "presetResults": {
+          "additionalProperties": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "propertyNames": {
+            "enum": [
+              "balanced",
+              "max_earnings",
+              "min_driving"
+            ]
+          },
+          "title": "Presetresults",
+          "type": "object"
+        },
+        "incompleteResultIds": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Incompleteresultids",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "outcome",
+        "snapshot",
+        "results",
+        "presetResults",
+        "incompleteResultIds",
+        "reasons"
+      ],
+      "title": "OptimizationJob",
+      "type": "object"
+    },
+    "OptimizationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/PlanInput"
+        },
+        "objective": {
+          "default": "compare",
+          "enum": [
+            "compare",
+            "balanced",
+            "max_earnings",
+            "min_driving"
+          ],
+          "title": "Objective",
+          "type": "string"
+        },
+        "requestedCount": {
+          "default": 3,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Requestedcount",
+          "type": "integer"
+        },
+        "idempotencyKey": {
+          "minLength": 1,
+          "title": "Idempotencykey",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input",
+        "idempotencyKey"
+      ],
+      "title": "OptimizationRequest",
+      "type": "object"
+    },
+    "OptimizationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "orderedRefs": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Orderedrefs",
+          "type": "array"
+        },
+        "validation": {
+          "$ref": "#/$defs/Validation"
+        },
+        "ledger": {
+          "$ref": "#/$defs/Ledger"
+        },
+        "terminalRegion": {
+          "minLength": 1,
+          "title": "Terminalregion",
+          "type": "string"
+        },
+        "corridorCells": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Corridorcells",
+          "type": "array"
+        },
+        "excludedPreferences": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Excludedpreferences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "orderedRefs",
+        "validation",
+        "ledger",
+        "terminalRegion",
+        "corridorCells",
+        "excludedPreferences"
+      ],
+      "title": "OptimizationResult",
+      "type": "object"
+    },
+    "Participant": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        },
+        "teamId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Teamid"
+        },
+        "slotLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Slotlabel"
+        }
+      },
+      "required": [
+        "role",
+        "teamId",
+        "slotLabel"
+      ],
+      "title": "Participant",
+      "type": "object"
+    },
+    "PlanInput": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/RoutePoint"
+        },
+        "originTimeZone": {
+          "title": "Origintimezone",
+          "type": "string"
+        },
+        "availability": {
+          "$ref": "#/$defs/TimeWindow"
+        },
+        "planningTimeZone": {
+          "title": "Planningtimezone",
+          "type": "string"
+        },
+        "filters": {
+          "additionalProperties": true,
+          "title": "Filters",
+          "type": "object"
+        },
+        "searchScope": {
+          "additionalProperties": true,
+          "title": "Searchscope",
+          "type": "object"
+        },
+        "policy": {
+          "$ref": "#/$defs/Policy"
+        },
+        "profileId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Profileid"
+        },
+        "orderedRefs": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Orderedrefs",
+          "type": "array"
+        },
+        "fixedCommitments": {
+          "items": {
+            "$ref": "#/$defs/FixedCommitment"
+          },
+          "title": "Fixedcommitments",
+          "type": "array"
+        },
+        "selections": {
+          "$ref": "#/$defs/SelectionSet"
+        },
+        "action": {
+          "enum": [
+            "generate",
+            "improve",
+            "find_more",
+            "explore"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "lockedRefs": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Lockedrefs",
+          "type": "array"
+        },
+        "draftId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Draftid"
+        },
+        "draftVersion": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Draftversion"
+        }
+      },
+      "required": [
+        "origin",
+        "originTimeZone",
+        "availability",
+        "planningTimeZone",
+        "filters",
+        "searchScope",
+        "profileId",
+        "orderedRefs",
+        "fixedCommitments",
+        "selections",
+        "action"
+      ],
+      "title": "PlanInput",
+      "type": "object"
+    },
+    "PlanSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "v1",
+          "default": "v1",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "asOf": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Asof",
+          "type": "string"
+        },
+        "dataWatermark": {
+          "minLength": 1,
+          "title": "Datawatermark",
+          "type": "string"
+        },
+        "eventRevisions": {
+          "additionalProperties": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Eventrevisions",
+          "type": "object"
+        },
+        "pointVersions": {
+          "additionalProperties": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Pointversions",
+          "type": "object"
+        },
+        "roadEstimates": {
+          "items": {
+            "$ref": "#/$defs/RoadEstimate"
+          },
+          "title": "Roadestimates",
+          "type": "array"
+        },
+        "networkVersion": {
+          "minLength": 1,
+          "title": "Networkversion",
+          "type": "string"
+        },
+        "validatorVersion": {
+          "minLength": 1,
+          "title": "Validatorversion",
+          "type": "string"
+        },
+        "financeVersion": {
+          "minLength": 1,
+          "title": "Financeversion",
+          "type": "string"
+        },
+        "profileVersion": {
+          "minLength": 1,
+          "title": "Profileversion",
+          "type": "string"
+        },
+        "objectiveVersion": {
+          "minLength": 1,
+          "title": "Objectiveversion",
+          "type": "string"
+        },
+        "tiePolicyVersion": {
+          "minLength": 1,
+          "title": "Tiepolicyversion",
+          "type": "string"
+        },
+        "rejectedRefs": {
+          "items": {
+            "$ref": "#/$defs/Eligibility"
+          },
+          "title": "Rejectedrefs",
+          "type": "array"
+        },
+        "searchLimits": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Searchlimits",
+          "type": "object"
+        },
+        "dependencyFingerprint": {
+          "minLength": 1,
+          "title": "Dependencyfingerprint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asOf",
+        "dataWatermark",
+        "eventRevisions",
+        "pointVersions",
+        "roadEstimates",
+        "networkVersion",
+        "validatorVersion",
+        "financeVersion",
+        "profileVersion",
+        "objectiveVersion",
+        "tiePolicyVersion",
+        "rejectedRefs",
+        "searchLimits",
+        "dependencyFingerprint"
+      ],
+      "title": "PlanSnapshot",
+      "type": "object"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "title": "Point",
+      "type": "object"
+    },
+    "Policy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "default": "drive-v1",
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "maxDailyDriveHours": {
+          "default": 12,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Maxdailydrivehours",
+          "type": "integer"
+        },
+        "minimumRestHours": {
+          "default": 8,
+          "minimum": 1,
+          "title": "Minimumresthours",
+          "type": "integer"
+        },
+        "maxDutySpanHours": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maxdutyspanhours"
+        },
+        "breakAfterSeconds": {
+          "default": 7200,
+          "minimum": 0,
+          "title": "Breakafterseconds",
+          "type": "integer"
+        },
+        "breakDurationSeconds": {
+          "default": 900,
+          "minimum": 0,
+          "title": "Breakdurationseconds",
+          "type": "integer"
+        },
+        "contingencyFloorSeconds": {
+          "default": 900,
+          "minimum": 0,
+          "title": "Contingencyfloorseconds",
+          "type": "integer"
+        },
+        "contingencyPercent": {
+          "default": 20,
+          "minimum": 0,
+          "title": "Contingencypercent",
+          "type": "integer"
+        }
+      },
+      "title": "Policy",
+      "type": "object"
+    },
+    "Problem": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "details": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Details"
+        },
+        "traceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traceid"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Problem",
+      "type": "object"
+    },
+    "Reason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Reason",
+      "type": "object"
+    },
+    "RevisionReview": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "approvedSnapshot": {
+          "$ref": "#/$defs/PlanSnapshot"
+        },
+        "approvedValidation": {
+          "$ref": "#/$defs/Validation"
+        },
+        "approvedLedger": {
+          "$ref": "#/$defs/Ledger"
+        },
+        "assessmentStatus": {
+          "enum": [
+            "current",
+            "pending",
+            "stale"
+          ],
+          "title": "Assessmentstatus",
+          "type": "string"
+        },
+        "assessedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assessedat"
+        },
+        "currentValidation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Validation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currentLedger": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ledger"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewToken": {
+          "minLength": 1,
+          "title": "Reviewtoken",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "approvedSnapshot",
+        "approvedValidation",
+        "approvedLedger",
+        "assessmentStatus",
+        "assessedAt",
+        "currentValidation",
+        "currentLedger",
+        "reviewToken"
+      ],
+      "title": "RevisionReview",
+      "type": "object"
+    },
+    "RoadEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "pair": {
+          "$ref": "#/$defs/TravelPair"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "no_route",
+            "out_of_coverage",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "durationSeconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Durationseconds"
+        },
+        "distanceMeters": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distancemeters"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "calculatedAt": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Calculatedat",
+          "type": "string"
+        },
+        "networkVersion": {
+          "minLength": 1,
+          "title": "Networkversion",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "pair",
+        "status",
+        "durationSeconds",
+        "distanceMeters",
+        "source",
+        "calculatedAt",
+        "networkVersion"
+      ],
+      "title": "RoadEstimate",
+      "type": "object"
+    },
+    "RoutePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "point": {
+          "$ref": "#/$defs/Point"
+        },
+        "coordinateVersion": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinateversion"
+        }
+      },
+      "required": [
+        "id",
+        "point",
+        "coordinateVersion"
+      ],
+      "title": "RoutePoint",
+      "type": "object"
+    },
+    "SelectionSet": {
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Required",
+          "type": "array"
+        },
+        "preferred": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Preferred",
+          "type": "array"
+        },
+        "excluded": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Excluded",
+          "type": "array"
+        },
+        "finalRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssignmentRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "required",
+        "preferred",
+        "excluded",
+        "finalRef"
+      ],
+      "title": "SelectionSet",
+      "type": "object"
+    },
+    "SourceBatch": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": {
+          "minLength": 1,
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "assetVersion": {
+          "minLength": 1,
+          "title": "Assetversion",
+          "type": "string"
+        },
+        "competitionId": {
+          "minLength": 1,
+          "title": "Competitionid",
+          "type": "string"
+        },
+        "seasonId": {
+          "minLength": 1,
+          "title": "Seasonid",
+          "type": "string"
+        },
+        "phase": {
+          "minLength": 1,
+          "title": "Phase",
+          "type": "string"
+        },
+        "partition": {
+          "$ref": "#/$defs/TimeWindow"
+        },
+        "partitionTimeZone": {
+          "title": "Partitiontimezone",
+          "type": "string"
+        },
+        "retrievedAt": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Retrievedat",
+          "type": "string"
+        },
+        "sourceUpdatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sourceupdatedat"
+        },
+        "rightsRef": {
+          "minLength": 1,
+          "title": "Rightsref",
+          "type": "string"
+        },
+        "retentionRef": {
+          "minLength": 1,
+          "title": "Retentionref",
+          "type": "string"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nextcursor"
+        },
+        "coverageState": {
+          "enum": [
+            "complete",
+            "partial",
+            "capped",
+            "failed"
+          ],
+          "title": "Coveragestate",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "expectedCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expectedcount"
+        },
+        "receivedCount": {
+          "minimum": 0,
+          "title": "Receivedcount",
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "title": "Observations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sourceId",
+        "assetVersion",
+        "competitionId",
+        "seasonId",
+        "phase",
+        "partition",
+        "partitionTimeZone",
+        "retrievedAt",
+        "sourceUpdatedAt",
+        "rightsRef",
+        "retentionRef",
+        "nextCursor",
+        "coverageState",
+        "complete",
+        "expectedCount",
+        "receivedCount",
+        "warnings",
+        "observations"
+      ],
+      "title": "SourceBatch",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "entityType": {
+          "minLength": 1,
+          "title": "Entitytype",
+          "type": "string"
+        },
+        "externalId": {
+          "minLength": 1,
+          "title": "Externalid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "entityType",
+        "externalId"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "SportsEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "sportId": {
+          "minLength": 1,
+          "title": "Sportid",
+          "type": "string"
+        },
+        "leagueId": {
+          "minLength": 1,
+          "title": "Leagueid",
+          "type": "string"
+        },
+        "competitionIds": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Competitionids",
+          "type": "array"
+        },
+        "seasonId": {
+          "minLength": 1,
+          "title": "Seasonid",
+          "type": "string"
+        },
+        "phase": {
+          "minLength": 1,
+          "title": "Phase",
+          "type": "string"
+        },
+        "round": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Round"
+        },
+        "kind": {
+          "enum": [
+            "game",
+            "tournament"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "participants": {
+          "items": {
+            "$ref": "#/$defs/Participant"
+          },
+          "title": "Participants",
+          "type": "array"
+        },
+        "venueId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Venueid"
+        },
+        "localDate": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Localdate"
+        },
+        "startUtc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startutc"
+        },
+        "endUtc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endutc"
+        },
+        "venueTimeZone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Venuetimezone"
+        },
+        "timeConfidence": {
+          "enum": [
+            "confirmed",
+            "tentative",
+            "tbd"
+          ],
+          "title": "Timeconfidence",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "scheduled",
+            "in_progress",
+            "completed",
+            "postponed",
+            "cancelled",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "conditional": {
+          "title": "Conditional",
+          "type": "boolean"
+        },
+        "neutral": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Neutral"
+        },
+        "sourceUpdatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "T.*(?:Z|[+]00:00)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sourceupdatedat"
+        },
+        "verifiedAt": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Verifiedat",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "sessions": {
+          "items": {
+            "$ref": "#/$defs/EventSession"
+          },
+          "title": "Sessions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "sportId",
+        "leagueId",
+        "competitionIds",
+        "seasonId",
+        "phase",
+        "kind",
+        "name",
+        "participants",
+        "venueId",
+        "localDate",
+        "startUtc",
+        "endUtc",
+        "venueTimeZone",
+        "timeConfidence",
+        "status",
+        "conditional",
+        "neutral",
+        "sourceUpdatedAt",
+        "verifiedAt",
+        "revision"
+      ],
+      "title": "SportsEvent",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "fromUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Fromutc",
+          "type": "string"
+        },
+        "untilUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Untilutc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fromUtc",
+        "untilUtc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    },
+    "TimelineInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "startUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Startutc",
+          "type": "string"
+        },
+        "endUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Endutc",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "work",
+            "drive",
+            "contingency",
+            "break",
+            "transit",
+            "wait",
+            "rest"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "displayZone": {
+          "title": "Displayzone",
+          "type": "string"
+        },
+        "provenance": {
+          "minLength": 1,
+          "title": "Provenance",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssignmentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "distanceMeters": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distancemeters"
+        },
+        "billable": {
+          "default": false,
+          "title": "Billable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "startUtc",
+        "endUtc",
+        "kind",
+        "displayZone",
+        "provenance"
+      ],
+      "title": "TimelineInterval",
+      "type": "object"
+    },
+    "TransitionState": {
+      "additionalProperties": false,
+      "properties": {
+        "location": {
+          "$ref": "#/$defs/RoutePoint"
+        },
+        "releaseUtc": {
+          "format": "date-time",
+          "pattern": "T.*(?:Z|[+]00:00)$",
+          "title": "Releaseutc",
+          "type": "string"
+        },
+        "drivingDaySeconds": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Drivingdayseconds",
+          "type": "object"
+        },
+        "continuousDriveSeconds": {
+          "minimum": 0,
+          "title": "Continuousdriveseconds",
+          "type": "integer"
+        },
+        "restHistory": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Resthistory",
+          "type": "array"
+        },
+        "fixedProgress": {
+          "minimum": 0,
+          "title": "Fixedprogress",
+          "type": "integer"
+        },
+        "requiredProgress": {
+          "items": {
+            "$ref": "#/$defs/AssignmentRef"
+          },
+          "title": "Requiredprogress",
+          "type": "array"
+        }
+      },
+      "required": [
+        "location",
+        "releaseUtc",
+        "drivingDaySeconds",
+        "continuousDriveSeconds",
+        "restHistory",
+        "fixedProgress",
+        "requiredProgress"
+      ],
+      "title": "TransitionState",
+      "type": "object"
+    },
+    "TravelEstimateBatch": {
+      "additionalProperties": false,
+      "properties": {
+        "pairs": {
+          "items": {
+            "$ref": "#/$defs/TravelPair"
+          },
+          "title": "Pairs",
+          "type": "array"
+        },
+        "networkVersion": {
+          "minLength": 1,
+          "title": "Networkversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pairs",
+        "networkVersion"
+      ],
+      "title": "TravelEstimateBatch",
+      "type": "object"
+    },
+    "TravelEstimateResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "estimates": {
+          "items": {
+            "$ref": "#/$defs/RoadEstimate"
+          },
+          "title": "Estimates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "estimates"
+      ],
+      "title": "TravelEstimateResponse",
+      "type": "object"
+    },
+    "TravelPair": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/RoutePoint"
+        },
+        "destination": {
+          "$ref": "#/$defs/RoutePoint"
+        },
+        "mode": {
+          "const": "drive",
+          "default": "drive",
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "destination"
+      ],
+      "title": "TravelPair",
+      "type": "object"
+    },
+    "Validation": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "feasible",
+            "infeasible",
+            "indeterminate"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "validatorVersion": {
+          "minLength": 1,
+          "title": "Validatorversion",
+          "type": "string"
+        },
+        "timeline": {
+          "items": {
+            "$ref": "#/$defs/TimelineInterval"
+          },
+          "title": "Timeline",
+          "type": "array"
+        },
+        "legEstimates": {
+          "items": {
+            "$ref": "#/$defs/RoadEstimate"
+          },
+          "title": "Legestimates",
+          "type": "array"
+        },
+        "assignmentWindows": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Assignmentwindows",
+          "type": "array"
+        },
+        "minimumSlackSeconds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Minimumslackseconds"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "violations": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Violations",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "validatorVersion",
+        "timeline",
+        "legEstimates",
+        "assignmentWindows",
+        "minimumSlackSeconds",
+        "metrics",
+        "violations",
+        "warnings"
+      ],
+      "title": "Validation",
+      "type": "object"
+    },
+    "Venue": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "locality": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Locality"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Country"
+        },
+        "point": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routablePoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timeZone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timezone"
+        },
+        "coordinateVersion": {
+          "minimum": 1,
+          "title": "Coordinateversion",
+          "type": "integer"
+        },
+        "resolution": {
+          "enum": [
+            "matched",
+            "created",
+            "ambiguous",
+            "unresolved"
+          ],
+          "title": "Resolution",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Provenance",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "locality",
+        "address",
+        "country",
+        "point",
+        "timeZone",
+        "coordinateVersion",
+        "resolution",
+        "provenance"
+      ],
+      "title": "Venue",
+      "type": "object"
+    }
+  }
+}

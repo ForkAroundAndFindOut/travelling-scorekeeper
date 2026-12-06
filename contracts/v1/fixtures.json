@@ -1,0 +1,1524 @@
+{
+  "schemaVersion": "v1",
+  "synthetic": true,
+  "cases": [
+    {
+      "name": "source-observations",
+      "model": "SourceBatch",
+      "data": {
+        "sourceId": "synthetic-schedules",
+        "assetVersion": "fixture-1",
+        "competitionId": "synthetic-basketball",
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "partition": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "partitionTimeZone": "America/New_York",
+        "retrievedAt": "2026-10-30T16:00:00Z",
+        "sourceUpdatedAt": null,
+        "rightsRef": "synthetic-v1",
+        "retentionRef": "synthetic-v1",
+        "nextCursor": null,
+        "coverageState": "complete",
+        "complete": true,
+        "expectedCount": 2,
+        "receivedCount": 2,
+        "warnings": [],
+        "observations": [
+          {
+            "sourceRef": {
+              "provider": "synthetic-schedules",
+              "entityType": "venue",
+              "externalId": "old-west-name"
+            },
+            "sourceUpdatedAt": null,
+            "rightsRef": "synthetic-v1",
+            "fields": {
+              "name": "Synthetic West Forum",
+              "sameVenueAs": "venue-west"
+            }
+          },
+          {
+            "sourceRef": {
+              "provider": "synthetic-schedules",
+              "entityType": "event",
+              "externalId": "raw-game-west"
+            },
+            "sourceUpdatedAt": null,
+            "rightsRef": "synthetic-v1",
+            "fields": {
+              "startUtc": "2026-11-02T23:00:00Z",
+              "venueId": "old-west-name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "partial-source-observations",
+      "model": "SourceBatch",
+      "data": {
+        "sourceId": "synthetic-schedules",
+        "assetVersion": "fixture-1",
+        "competitionId": "synthetic-basketball",
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "partition": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "partitionTimeZone": "America/New_York",
+        "retrievedAt": "2026-10-30T16:00:00Z",
+        "sourceUpdatedAt": null,
+        "rightsRef": "synthetic-v1",
+        "retentionRef": "synthetic-v1",
+        "nextCursor": "synthetic-page-2",
+        "coverageState": "capped",
+        "complete": false,
+        "expectedCount": null,
+        "receivedCount": 2,
+        "warnings": [
+          "source cap"
+        ],
+        "observations": [
+          {
+            "sourceRef": {
+              "provider": "synthetic-schedules",
+              "entityType": "venue",
+              "externalId": "old-west-name"
+            },
+            "sourceUpdatedAt": null,
+            "rightsRef": "synthetic-v1",
+            "fields": {
+              "name": "Synthetic West Forum",
+              "sameVenueAs": "venue-west"
+            }
+          },
+          {
+            "sourceRef": {
+              "provider": "synthetic-schedules",
+              "entityType": "event",
+              "externalId": "raw-game-west"
+            },
+            "sourceUpdatedAt": null,
+            "rightsRef": "synthetic-v1",
+            "fields": {
+              "startUtc": "2026-11-02T23:00:00Z",
+              "venueId": "old-west-name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "import-receipt",
+      "model": "ImportReceipt",
+      "data": {
+        "sourceId": "synthetic-schedules",
+        "assetVersion": "fixture-1",
+        "competitionId": "synthetic-basketball",
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "partition": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "partitionTimeZone": "America/New_York",
+        "retrievedAt": "2026-10-30T16:00:00Z",
+        "sourceUpdatedAt": null,
+        "rightsRef": "synthetic-v1",
+        "retentionRef": "synthetic-v1",
+        "coverageState": "complete",
+        "inserted": 1,
+        "updated": 0,
+        "duplicate": 1,
+        "quarantined": 0,
+        "revisions": 1,
+        "lastGoodAt": "2026-10-30T16:00:00Z"
+      }
+    },
+    {
+      "name": "corridor-west",
+      "model": "SportsEvent",
+      "data": {
+        "id": "game-west",
+        "sportId": "basketball",
+        "leagueId": "synthetic-ncaa",
+        "competitionIds": [
+          "synthetic-basketball"
+        ],
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "round": null,
+        "kind": "game",
+        "name": "Synthetic game-west",
+        "participants": [
+          {
+            "role": "home",
+            "teamId": "synthetic-home",
+            "slotLabel": null
+          },
+          {
+            "role": "away",
+            "teamId": null,
+            "slotLabel": "Qualifier 2"
+          }
+        ],
+        "venueId": "venue-west",
+        "localDate": "2026-11-02",
+        "startUtc": "2026-11-02T23:00:00Z",
+        "endUtc": null,
+        "venueTimeZone": "America/New_York",
+        "timeConfidence": "confirmed",
+        "status": "scheduled",
+        "conditional": false,
+        "neutral": true,
+        "sourceUpdatedAt": null,
+        "verifiedAt": "2026-10-30T16:00:00Z",
+        "revision": 1,
+        "sessions": []
+      }
+    },
+    {
+      "name": "corridor-north",
+      "model": "SportsEvent",
+      "data": {
+        "id": "game-north",
+        "sportId": "basketball",
+        "leagueId": "synthetic-ncaa",
+        "competitionIds": [
+          "synthetic-basketball"
+        ],
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "round": null,
+        "kind": "game",
+        "name": "Synthetic game-north",
+        "participants": [
+          {
+            "role": "home",
+            "teamId": "synthetic-home",
+            "slotLabel": null
+          },
+          {
+            "role": "away",
+            "teamId": null,
+            "slotLabel": "Qualifier 2"
+          }
+        ],
+        "venueId": "venue-north",
+        "localDate": "2026-11-02",
+        "startUtc": "2026-11-02T23:00:00Z",
+        "endUtc": null,
+        "venueTimeZone": "America/New_York",
+        "timeConfidence": "confirmed",
+        "status": "scheduled",
+        "conditional": false,
+        "neutral": true,
+        "sourceUpdatedAt": null,
+        "verifiedAt": "2026-10-30T16:00:00Z",
+        "revision": 1,
+        "sessions": []
+      }
+    },
+    {
+      "name": "corridor-south",
+      "model": "SportsEvent",
+      "data": {
+        "id": "game-south",
+        "sportId": "basketball",
+        "leagueId": "synthetic-ncaa",
+        "competitionIds": [
+          "synthetic-basketball"
+        ],
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "round": null,
+        "kind": "game",
+        "name": "Synthetic game-south",
+        "participants": [
+          {
+            "role": "home",
+            "teamId": "synthetic-home",
+            "slotLabel": null
+          },
+          {
+            "role": "away",
+            "teamId": null,
+            "slotLabel": "Qualifier 2"
+          }
+        ],
+        "venueId": "venue-south",
+        "localDate": "2026-11-02",
+        "startUtc": "2026-11-02T23:00:00Z",
+        "endUtc": null,
+        "venueTimeZone": "America/New_York",
+        "timeConfidence": "confirmed",
+        "status": "scheduled",
+        "conditional": false,
+        "neutral": true,
+        "sourceUpdatedAt": null,
+        "verifiedAt": "2026-10-30T16:00:00Z",
+        "revision": 1,
+        "sessions": []
+      }
+    },
+    {
+      "name": "venue-west",
+      "model": "Venue",
+      "data": {
+        "id": "venue-west",
+        "name": "Synthetic west arena",
+        "locality": null,
+        "address": null,
+        "country": "US",
+        "point": {
+          "latitude": 35.96,
+          "longitude": -80.01
+        },
+        "routablePoint": null,
+        "timeZone": "America/New_York",
+        "coordinateVersion": 1,
+        "resolution": "matched",
+        "provenance": [
+          "fixture-west"
+        ]
+      }
+    },
+    {
+      "name": "venue-north",
+      "model": "Venue",
+      "data": {
+        "id": "venue-north",
+        "name": "Synthetic north arena",
+        "locality": null,
+        "address": null,
+        "country": "US",
+        "point": {
+          "latitude": 37.54,
+          "longitude": -77.43
+        },
+        "routablePoint": null,
+        "timeZone": "America/New_York",
+        "coordinateVersion": 1,
+        "resolution": "matched",
+        "provenance": [
+          "fixture-north"
+        ]
+      }
+    },
+    {
+      "name": "venue-south",
+      "model": "Venue",
+      "data": {
+        "id": "venue-south",
+        "name": "Synthetic south arena",
+        "locality": null,
+        "address": null,
+        "country": "US",
+        "point": {
+          "latitude": 34.23,
+          "longitude": -78.02
+        },
+        "routablePoint": null,
+        "timeZone": "America/New_York",
+        "coordinateVersion": 1,
+        "resolution": "matched",
+        "provenance": [
+          "fixture-south"
+        ]
+      }
+    },
+    {
+      "name": "same-campus-annex",
+      "model": "Venue",
+      "data": {
+        "id": "venue-annex",
+        "name": "Synthetic campus annex",
+        "locality": null,
+        "address": null,
+        "country": "US",
+        "point": {
+          "latitude": 35.962,
+          "longitude": -80.01
+        },
+        "routablePoint": null,
+        "timeZone": "America/New_York",
+        "coordinateVersion": 1,
+        "resolution": "matched",
+        "provenance": [
+          "fixture-annex"
+        ]
+      }
+    },
+    {
+      "name": "outside-road-venue",
+      "model": "Venue",
+      "data": {
+        "id": "venue-foreign",
+        "name": "Synthetic international venue",
+        "locality": null,
+        "address": null,
+        "country": "GB",
+        "point": {
+          "latitude": 51.51,
+          "longitude": -0.13
+        },
+        "routablePoint": null,
+        "timeZone": "Europe/London",
+        "coordinateVersion": 1,
+        "resolution": "matched",
+        "provenance": [
+          "fixture-foreign"
+        ]
+      }
+    },
+    {
+      "name": "date-only-unlocated",
+      "model": "SportsEvent",
+      "data": {
+        "id": "game-date-only",
+        "sportId": "basketball",
+        "leagueId": "synthetic-ncaa",
+        "competitionIds": [
+          "synthetic-basketball"
+        ],
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "round": null,
+        "kind": "game",
+        "name": "Synthetic game-date-only",
+        "participants": [
+          {
+            "role": "home",
+            "teamId": "synthetic-home",
+            "slotLabel": null
+          },
+          {
+            "role": "away",
+            "teamId": null,
+            "slotLabel": "Qualifier 2"
+          }
+        ],
+        "venueId": null,
+        "localDate": "2026-11-02",
+        "startUtc": null,
+        "endUtc": null,
+        "venueTimeZone": null,
+        "timeConfidence": "tbd",
+        "status": "scheduled",
+        "conditional": false,
+        "neutral": null,
+        "sourceUpdatedAt": null,
+        "verifiedAt": "2026-10-30T16:00:00Z",
+        "revision": 1,
+        "sessions": []
+      }
+    },
+    {
+      "name": "golf-parent",
+      "model": "SportsEvent",
+      "data": {
+        "id": "example-open",
+        "sportId": "golf",
+        "leagueId": "synthetic-ncaa",
+        "competitionIds": [
+          "synthetic-basketball"
+        ],
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "round": null,
+        "kind": "tournament",
+        "name": "Synthetic example-open",
+        "participants": [
+          {
+            "role": "home",
+            "teamId": "synthetic-home",
+            "slotLabel": null
+          },
+          {
+            "role": "away",
+            "teamId": null,
+            "slotLabel": "Qualifier 2"
+          }
+        ],
+        "venueId": "venue-west",
+        "localDate": "2026-11-02",
+        "startUtc": null,
+        "endUtc": null,
+        "venueTimeZone": "America/New_York",
+        "timeConfidence": "tbd",
+        "status": "scheduled",
+        "conditional": false,
+        "neutral": null,
+        "sourceUpdatedAt": null,
+        "verifiedAt": "2026-10-30T16:00:00Z",
+        "revision": 1,
+        "sessions": [
+          {
+            "id": "round-1",
+            "eventId": "example-open",
+            "venueId": "venue-west",
+            "localDate": "2026-11-02",
+            "startUtc": "2026-11-02T15:00:00Z",
+            "endUtc": null,
+            "timeConfidence": "confirmed"
+          },
+          {
+            "id": "round-2",
+            "eventId": "example-open",
+            "venueId": "venue-north",
+            "localDate": "2026-11-03",
+            "startUtc": null,
+            "endUtc": null,
+            "timeConfidence": "tbd"
+          }
+        ]
+      }
+    },
+    {
+      "name": "road-west",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "destination": {
+            "id": "venue-west",
+            "point": {
+              "latitude": 35.96,
+              "longitude": -80.01
+            },
+            "coordinateVersion": 1
+          },
+          "mode": "drive"
+        },
+        "status": "ok",
+        "durationSeconds": 7200,
+        "distanceMeters": 155000,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "road-north",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "destination": {
+            "id": "venue-north",
+            "point": {
+              "latitude": 37.54,
+              "longitude": -77.43
+            },
+            "coordinateVersion": 1
+          },
+          "mode": "drive"
+        },
+        "status": "ok",
+        "durationSeconds": 10100,
+        "distanceMeters": 252000,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "road-south",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "destination": {
+            "id": "venue-south",
+            "point": {
+              "latitude": 34.23,
+              "longitude": -78.02
+            },
+            "coordinateVersion": 1
+          },
+          "mode": "drive"
+        },
+        "status": "ok",
+        "durationSeconds": 8200,
+        "distanceMeters": 198000,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "reverse-road",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": "venue-west",
+            "point": {
+              "latitude": 35.96,
+              "longitude": -80.01
+            },
+            "coordinateVersion": 1
+          },
+          "destination": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "mode": "drive"
+        },
+        "status": "ok",
+        "durationSeconds": 7800,
+        "distanceMeters": 159000,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "missing-road",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "destination": {
+            "id": "venue-west",
+            "point": {
+              "latitude": 35.96,
+              "longitude": -80.01
+            },
+            "coordinateVersion": 1
+          },
+          "mode": "drive"
+        },
+        "status": "unavailable",
+        "durationSeconds": null,
+        "distanceMeters": null,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "road-no-route",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": "venue-west",
+            "point": {
+              "latitude": 35.96,
+              "longitude": -80.01
+            },
+            "coordinateVersion": 1
+          },
+          "destination": {
+            "id": "venue-north",
+            "point": {
+              "latitude": 37.54,
+              "longitude": -77.43
+            },
+            "coordinateVersion": 1
+          },
+          "mode": "drive"
+        },
+        "status": "no_route",
+        "durationSeconds": null,
+        "distanceMeters": null,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "road-outside",
+      "model": "RoadEstimate",
+      "data": {
+        "pair": {
+          "origin": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "destination": {
+            "id": "venue-foreign",
+            "point": {
+              "latitude": 51.51,
+              "longitude": -0.13
+            },
+            "coordinateVersion": 1
+          },
+          "mode": "drive"
+        },
+        "status": "out_of_coverage",
+        "durationSeconds": null,
+        "distanceMeters": null,
+        "source": "synthetic-test",
+        "calculatedAt": "2026-10-30T16:00:00Z",
+        "networkVersion": "synthetic-regional-v1",
+        "reason": null
+      }
+    },
+    {
+      "name": "open-plan",
+      "model": "PlanInput",
+      "data": {
+        "origin": {
+          "id": null,
+          "point": {
+            "latitude": 35.78,
+            "longitude": -78.64
+          },
+          "coordinateVersion": null
+        },
+        "originTimeZone": "America/New_York",
+        "availability": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "planningTimeZone": "America/New_York",
+        "filters": {},
+        "searchScope": {
+          "region": "synthetic-carolinas-virginia"
+        },
+        "policy": {
+          "version": "drive-v1",
+          "maxDailyDriveHours": 12,
+          "minimumRestHours": 8,
+          "maxDutySpanHours": null,
+          "breakAfterSeconds": 7200,
+          "breakDurationSeconds": 900,
+          "contingencyFloorSeconds": 900,
+          "contingencyPercent": 20
+        },
+        "profileId": null,
+        "orderedRefs": [],
+        "fixedCommitments": [],
+        "selections": {
+          "required": [],
+          "preferred": [],
+          "excluded": [],
+          "finalRef": null
+        },
+        "action": "generate",
+        "lockedRefs": [],
+        "draftId": null,
+        "draftVersion": null
+      }
+    },
+    {
+      "name": "terminal-plan",
+      "model": "PlanInput",
+      "data": {
+        "origin": {
+          "id": null,
+          "point": {
+            "latitude": 35.78,
+            "longitude": -78.64
+          },
+          "coordinateVersion": null
+        },
+        "originTimeZone": "America/New_York",
+        "availability": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "planningTimeZone": "America/New_York",
+        "filters": {},
+        "searchScope": {
+          "region": "synthetic-carolinas-virginia"
+        },
+        "policy": {
+          "version": "drive-v1",
+          "maxDailyDriveHours": 12,
+          "minimumRestHours": 8,
+          "maxDutySpanHours": null,
+          "breakAfterSeconds": 7200,
+          "breakDurationSeconds": 900,
+          "contingencyFloorSeconds": 900,
+          "contingencyPercent": 20
+        },
+        "profileId": null,
+        "orderedRefs": [],
+        "fixedCommitments": [],
+        "selections": {
+          "required": [
+            {
+              "eventId": "game-west",
+              "sessionId": null
+            }
+          ],
+          "preferred": [],
+          "excluded": [
+            {
+              "eventId": "game-north",
+              "sessionId": null
+            }
+          ],
+          "finalRef": {
+            "eventId": "game-west",
+            "sessionId": null
+          }
+        },
+        "action": "generate",
+        "lockedRefs": [],
+        "draftId": null,
+        "draftVersion": null
+      }
+    },
+    {
+      "name": "unresolved-eligibility",
+      "model": "Eligibility",
+      "data": {
+        "ref": {
+          "eventId": "game-date-only",
+          "sessionId": null
+        },
+        "status": "unresolved",
+        "asOf": "2026-10-30T16:00:00Z",
+        "reasons": [
+          {
+            "code": "START_UNCONFIRMED",
+            "message": "Start time is unknown",
+            "refs": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "dst-transition-state",
+      "model": "TransitionState",
+      "data": {
+        "location": {
+          "id": "venue-west",
+          "point": {
+            "latitude": 35.96,
+            "longitude": -80.01
+          },
+          "coordinateVersion": 1
+        },
+        "releaseUtc": "2026-11-01T06:30:00Z",
+        "drivingDaySeconds": {
+          "2026-10-31": 3600
+        },
+        "continuousDriveSeconds": 1800,
+        "restHistory": [],
+        "fixedProgress": 0,
+        "requiredProgress": []
+      }
+    },
+    {
+      "name": "fixed-flight",
+      "model": "FixedCommitment",
+      "data": {
+        "id": "synthetic-flight",
+        "mode": "flight",
+        "fromPoint": {
+          "latitude": 35.78,
+          "longitude": -78.64
+        },
+        "toPoint": {
+          "latitude": 41.98,
+          "longitude": -87.9
+        },
+        "fromZone": "America/New_York",
+        "toZone": "America/Chicago",
+        "departureUtc": "2026-11-01T05:40:00Z",
+        "arrivalUtc": "2026-11-01T07:40:00Z",
+        "boardingMarginSeconds": 2700,
+        "arrivalMarginSeconds": 1800,
+        "expenseId": "fare-1",
+        "billable": false,
+        "locked": true
+      }
+    },
+    {
+      "name": "unknown-coverage",
+      "model": "CatalogCoverage",
+      "data": {
+        "competitionId": "synthetic-basketball",
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "window": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "asOf": "2026-10-30T16:00:00Z",
+        "sourceAccess": "pending",
+        "publishedCount": null,
+        "reference": null,
+        "referenceVerifiedAt": null,
+        "matchedIds": null,
+        "missingIds": null,
+        "extraIds": null,
+        "venueIdCount": null,
+        "venuePointCount": null,
+        "confirmedStartCount": null,
+        "complete": false,
+        "fresh": false,
+        "lastGoodAt": null
+      }
+    },
+    {
+      "name": "verified-zero",
+      "model": "CatalogCoverage",
+      "data": {
+        "competitionId": "synthetic-basketball",
+        "seasonId": "2026-27",
+        "phase": "regular",
+        "window": {
+          "fromUtc": "2026-10-31T13:00:00Z",
+          "untilUtc": "2026-11-04T03:00:00Z"
+        },
+        "asOf": "2026-10-30T16:00:00Z",
+        "sourceAccess": "available",
+        "publishedCount": 0,
+        "reference": "synthetic-empty-census",
+        "referenceVerifiedAt": "2026-10-30T16:00:00Z",
+        "matchedIds": [],
+        "missingIds": [],
+        "extraIds": [],
+        "venueIdCount": 0,
+        "venuePointCount": 0,
+        "confirmedStartCount": 0,
+        "complete": true,
+        "fresh": true,
+        "lastGoodAt": "2026-10-30T16:00:00Z"
+      }
+    },
+    {
+      "name": "incomplete-ledger",
+      "model": "Ledger",
+      "data": {
+        "financeVersion": "finance-v1",
+        "status": "incomplete",
+        "workPayCents": 24000,
+        "travelPayCents": 5000,
+        "reimbursementCents": 1000,
+        "grossCents": 30000,
+        "operatingCostCents": 4500,
+        "knownExpenseCents": 0,
+        "netCents": null,
+        "billableSeconds": 21600,
+        "committedSeconds": 23400,
+        "netPerCommittedHourCents": null,
+        "lines": [
+          {
+            "id": "parking-west",
+            "kind": "parking",
+            "label": "Parking",
+            "amountCents": null,
+            "unit": "USD cents",
+            "valuation": "unknown",
+            "ref": {
+              "eventId": "game-west",
+              "sessionId": null
+            }
+          }
+        ],
+        "missingLines": [
+          {
+            "expenseLineId": "parking-west",
+            "kind": "parking",
+            "reason": "No permitted parking cost on file",
+            "ref": {
+              "eventId": "game-west",
+              "sessionId": null
+            }
+          }
+        ],
+        "assumptions": [
+          "Synthetic example"
+        ]
+      }
+    },
+    {
+      "name": "pinned-snapshot",
+      "model": "PlanSnapshot",
+      "data": {
+        "schemaVersion": "v1",
+        "asOf": "2026-10-30T16:00:00Z",
+        "dataWatermark": "example-catalog-1",
+        "eventRevisions": {
+          "game-west": 1,
+          "game-north": 1,
+          "game-south": 1
+        },
+        "pointVersions": {
+          "venue-west": 1,
+          "venue-north": 1,
+          "venue-south": 1
+        },
+        "roadEstimates": [
+          {
+            "pair": {
+              "origin": {
+                "id": null,
+                "point": {
+                  "latitude": 35.78,
+                  "longitude": -78.64
+                },
+                "coordinateVersion": null
+              },
+              "destination": {
+                "id": "venue-west",
+                "point": {
+                  "latitude": 35.96,
+                  "longitude": -80.01
+                },
+                "coordinateVersion": 1
+              },
+              "mode": "drive"
+            },
+            "status": "ok",
+            "durationSeconds": 7200,
+            "distanceMeters": 155000,
+            "source": "synthetic-test",
+            "calculatedAt": "2026-10-30T16:00:00Z",
+            "networkVersion": "synthetic-regional-v1",
+            "reason": null
+          },
+          {
+            "pair": {
+              "origin": {
+                "id": null,
+                "point": {
+                  "latitude": 35.78,
+                  "longitude": -78.64
+                },
+                "coordinateVersion": null
+              },
+              "destination": {
+                "id": "venue-north",
+                "point": {
+                  "latitude": 37.54,
+                  "longitude": -77.43
+                },
+                "coordinateVersion": 1
+              },
+              "mode": "drive"
+            },
+            "status": "ok",
+            "durationSeconds": 10100,
+            "distanceMeters": 252000,
+            "source": "synthetic-test",
+            "calculatedAt": "2026-10-30T16:00:00Z",
+            "networkVersion": "synthetic-regional-v1",
+            "reason": null
+          },
+          {
+            "pair": {
+              "origin": {
+                "id": null,
+                "point": {
+                  "latitude": 35.78,
+                  "longitude": -78.64
+                },
+                "coordinateVersion": null
+              },
+              "destination": {
+                "id": "venue-south",
+                "point": {
+                  "latitude": 34.23,
+                  "longitude": -78.02
+                },
+                "coordinateVersion": 1
+              },
+              "mode": "drive"
+            },
+            "status": "ok",
+            "durationSeconds": 8200,
+            "distanceMeters": 198000,
+            "source": "synthetic-test",
+            "calculatedAt": "2026-10-30T16:00:00Z",
+            "networkVersion": "synthetic-regional-v1",
+            "reason": null
+          }
+        ],
+        "networkVersion": "synthetic-regional-v1",
+        "validatorVersion": "validator-v1",
+        "financeVersion": "finance-v1",
+        "profileVersion": "example-profile-1",
+        "objectiveVersion": "objectives-v1",
+        "tiePolicyVersion": "ordered-assignment-ref-v1",
+        "rejectedRefs": [],
+        "searchLimits": {
+          "maxExpansions": 1000
+        },
+        "dependencyFingerprint": "test-fingerprint-1"
+      }
+    },
+    {
+      "name": "queued-comparison",
+      "model": "OptimizationJob",
+      "data": {
+        "id": "sample-job",
+        "status": "queued",
+        "outcome": null,
+        "snapshot": {
+          "schemaVersion": "v1",
+          "asOf": "2026-10-30T16:00:00Z",
+          "dataWatermark": "example-catalog-1",
+          "eventRevisions": {
+            "game-west": 1,
+            "game-north": 1,
+            "game-south": 1
+          },
+          "pointVersions": {
+            "venue-west": 1,
+            "venue-north": 1,
+            "venue-south": 1
+          },
+          "roadEstimates": [
+            {
+              "pair": {
+                "origin": {
+                  "id": null,
+                  "point": {
+                    "latitude": 35.78,
+                    "longitude": -78.64
+                  },
+                  "coordinateVersion": null
+                },
+                "destination": {
+                  "id": "venue-west",
+                  "point": {
+                    "latitude": 35.96,
+                    "longitude": -80.01
+                  },
+                  "coordinateVersion": 1
+                },
+                "mode": "drive"
+              },
+              "status": "ok",
+              "durationSeconds": 7200,
+              "distanceMeters": 155000,
+              "source": "synthetic-test",
+              "calculatedAt": "2026-10-30T16:00:00Z",
+              "networkVersion": "synthetic-regional-v1",
+              "reason": null
+            },
+            {
+              "pair": {
+                "origin": {
+                  "id": null,
+                  "point": {
+                    "latitude": 35.78,
+                    "longitude": -78.64
+                  },
+                  "coordinateVersion": null
+                },
+                "destination": {
+                  "id": "venue-north",
+                  "point": {
+                    "latitude": 37.54,
+                    "longitude": -77.43
+                  },
+                  "coordinateVersion": 1
+                },
+                "mode": "drive"
+              },
+              "status": "ok",
+              "durationSeconds": 10100,
+              "distanceMeters": 252000,
+              "source": "synthetic-test",
+              "calculatedAt": "2026-10-30T16:00:00Z",
+              "networkVersion": "synthetic-regional-v1",
+              "reason": null
+            },
+            {
+              "pair": {
+                "origin": {
+                  "id": null,
+                  "point": {
+                    "latitude": 35.78,
+                    "longitude": -78.64
+                  },
+                  "coordinateVersion": null
+                },
+                "destination": {
+                  "id": "venue-south",
+                  "point": {
+                    "latitude": 34.23,
+                    "longitude": -78.02
+                  },
+                  "coordinateVersion": 1
+                },
+                "mode": "drive"
+              },
+              "status": "ok",
+              "durationSeconds": 8200,
+              "distanceMeters": 198000,
+              "source": "synthetic-test",
+              "calculatedAt": "2026-10-30T16:00:00Z",
+              "networkVersion": "synthetic-regional-v1",
+              "reason": null
+            }
+          ],
+          "networkVersion": "synthetic-regional-v1",
+          "validatorVersion": "validator-v1",
+          "financeVersion": "finance-v1",
+          "profileVersion": "example-profile-1",
+          "objectiveVersion": "objectives-v1",
+          "tiePolicyVersion": "ordered-assignment-ref-v1",
+          "rejectedRefs": [],
+          "searchLimits": {
+            "maxExpansions": 1000
+          },
+          "dependencyFingerprint": "test-fingerprint-1"
+        },
+        "results": [],
+        "presetResults": {},
+        "incompleteResultIds": [],
+        "reasons": []
+      }
+    },
+    {
+      "name": "saved-draft",
+      "model": "ItineraryDraft",
+      "data": {
+        "id": "draft-west",
+        "ownerId": "synthetic-owner",
+        "version": 2,
+        "name": "West trip",
+        "input": {
+          "origin": {
+            "id": null,
+            "point": {
+              "latitude": 35.78,
+              "longitude": -78.64
+            },
+            "coordinateVersion": null
+          },
+          "originTimeZone": "America/New_York",
+          "availability": {
+            "fromUtc": "2026-10-31T13:00:00Z",
+            "untilUtc": "2026-11-04T03:00:00Z"
+          },
+          "planningTimeZone": "America/New_York",
+          "filters": {},
+          "searchScope": {
+            "region": "synthetic-carolinas-virginia"
+          },
+          "policy": {
+            "version": "drive-v1",
+            "maxDailyDriveHours": 12,
+            "minimumRestHours": 8,
+            "maxDutySpanHours": null,
+            "breakAfterSeconds": 7200,
+            "breakDurationSeconds": 900,
+            "contingencyFloorSeconds": 900,
+            "contingencyPercent": 20
+          },
+          "profileId": null,
+          "orderedRefs": [],
+          "fixedCommitments": [],
+          "selections": {
+            "required": [],
+            "preferred": [],
+            "excluded": [],
+            "finalRef": null
+          },
+          "action": "generate",
+          "lockedRefs": [],
+          "draftId": null,
+          "draftVersion": null
+        },
+        "travelOverrides": [],
+        "assumptions": [],
+        "lastValidation": null,
+        "lastLedger": {
+          "financeVersion": "finance-v1",
+          "status": "incomplete",
+          "workPayCents": 24000,
+          "travelPayCents": 5000,
+          "reimbursementCents": 1000,
+          "grossCents": 30000,
+          "operatingCostCents": 4500,
+          "knownExpenseCents": 0,
+          "netCents": null,
+          "billableSeconds": 21600,
+          "committedSeconds": 23400,
+          "netPerCommittedHourCents": null,
+          "lines": [
+            {
+              "id": "parking-west",
+              "kind": "parking",
+              "label": "Parking",
+              "amountCents": null,
+              "unit": "USD cents",
+              "valuation": "unknown",
+              "ref": {
+                "eventId": "game-west",
+                "sessionId": null
+              }
+            }
+          ],
+          "missingLines": [
+            {
+              "expenseLineId": "parking-west",
+              "kind": "parking",
+              "reason": "No permitted parking cost on file",
+              "ref": {
+                "eventId": "game-west",
+                "sessionId": null
+              }
+            }
+          ],
+          "assumptions": [
+            "Synthetic example"
+          ]
+        }
+      }
+    },
+    {
+      "name": "reviewed-revision",
+      "model": "RevisionReview",
+      "data": {
+        "revision": 2,
+        "approvedSnapshot": {
+          "schemaVersion": "v1",
+          "asOf": "2026-10-30T16:00:00Z",
+          "dataWatermark": "example-catalog-1",
+          "eventRevisions": {
+            "game-west": 1,
+            "game-north": 1,
+            "game-south": 1
+          },
+          "pointVersions": {
+            "venue-west": 1,
+            "venue-north": 1,
+            "venue-south": 1
+          },
+          "roadEstimates": [
+            {
+              "pair": {
+                "origin": {
+                  "id": null,
+                  "point": {
+                    "latitude": 35.78,
+                    "longitude": -78.64
+                  },
+                  "coordinateVersion": null
+                },
+                "destination": {
+                  "id": "venue-west",
+                  "point": {
+                    "latitude": 35.96,
+                    "longitude": -80.01
+                  },
+                  "coordinateVersion": 1
+                },
+                "mode": "drive"
+              },
+              "status": "ok",
+              "durationSeconds": 7200,
+              "distanceMeters": 155000,
+              "source": "synthetic-test",
+              "calculatedAt": "2026-10-30T16:00:00Z",
+              "networkVersion": "synthetic-regional-v1",
+              "reason": null
+            },
+            {
+              "pair": {
+                "origin": {
+                  "id": null,
+                  "point": {
+                    "latitude": 35.78,
+                    "longitude": -78.64
+                  },
+                  "coordinateVersion": null
+                },
+                "destination": {
+                  "id": "venue-north",
+                  "point": {
+                    "latitude": 37.54,
+                    "longitude": -77.43
+                  },
+                  "coordinateVersion": 1
+                },
+                "mode": "drive"
+              },
+              "status": "ok",
+              "durationSeconds": 10100,
+              "distanceMeters": 252000,
+              "source": "synthetic-test",
+              "calculatedAt": "2026-10-30T16:00:00Z",
+              "networkVersion": "synthetic-regional-v1",
+              "reason": null
+            },
+            {
+              "pair": {
+                "origin": {
+                  "id": null,
+                  "point": {
+                    "latitude": 35.78,
+                    "longitude": -78.64
+                  },
+                  "coordinateVersion": null
+                },
+                "destination": {
+                  "id": "venue-south",
+                  "point": {
+                    "latitude": 34.23,
+                    "longitude": -78.02
+                  },
+                  "coordinateVersion": 1
+                },
+                "mode": "drive"
+              },
+              "status": "ok",
+              "durationSeconds": 8200,
+              "distanceMeters": 198000,
+              "source": "synthetic-test",
+              "calculatedAt": "2026-10-30T16:00:00Z",
+              "networkVersion": "synthetic-regional-v1",
+              "reason": null
+            }
+          ],
+          "networkVersion": "synthetic-regional-v1",
+          "validatorVersion": "validator-v1",
+          "financeVersion": "finance-v1",
+          "profileVersion": "example-profile-1",
+          "objectiveVersion": "objectives-v1",
+          "tiePolicyVersion": "ordered-assignment-ref-v1",
+          "rejectedRefs": [],
+          "searchLimits": {
+            "maxExpansions": 1000
+          },
+          "dependencyFingerprint": "test-fingerprint-1"
+        },
+        "approvedValidation": {
+          "status": "feasible",
+          "validatorVersion": "validator-v1",
+          "timeline": [],
+          "legEstimates": [],
+          "assignmentWindows": [],
+          "minimumSlackSeconds": null,
+          "metrics": {
+            "drive": 0
+          },
+          "violations": [],
+          "warnings": []
+        },
+        "approvedLedger": {
+          "financeVersion": "finance-v1",
+          "status": "incomplete",
+          "workPayCents": 24000,
+          "travelPayCents": 5000,
+          "reimbursementCents": 1000,
+          "grossCents": 30000,
+          "operatingCostCents": 4500,
+          "knownExpenseCents": 0,
+          "netCents": null,
+          "billableSeconds": 21600,
+          "committedSeconds": 23400,
+          "netPerCommittedHourCents": null,
+          "lines": [
+            {
+              "id": "parking-west",
+              "kind": "parking",
+              "label": "Parking",
+              "amountCents": null,
+              "unit": "USD cents",
+              "valuation": "unknown",
+              "ref": {
+                "eventId": "game-west",
+                "sessionId": null
+              }
+            }
+          ],
+          "missingLines": [
+            {
+              "expenseLineId": "parking-west",
+              "kind": "parking",
+              "reason": "No permitted parking cost on file",
+              "ref": {
+                "eventId": "game-west",
+                "sessionId": null
+              }
+            }
+          ],
+          "assumptions": [
+            "Synthetic example"
+          ]
+        },
+        "assessmentStatus": "pending",
+        "assessedAt": null,
+        "currentValidation": null,
+        "currentLedger": null,
+        "reviewToken": "synthetic-review-2"
+      }
+    },
+    {
+      "name": "adoption",
+      "model": "Adoption",
+      "data": {
+        "jobId": "sample-job",
+        "resultId": "result-west",
+        "targetDraftId": null,
+        "expectedDraftVersion": null,
+        "previewFingerprint": "test-fingerprint-1",
+        "idempotencyKey": "adopt-test-1"
+      }
+    },
+    {
+      "name": "venue-relocation",
+      "model": "CatalogChange",
+      "data": {
+        "dedupeId": "event-west-2",
+        "eventId": "game-west",
+        "venueId": "venue-annex",
+        "oldVersion": 1,
+        "newVersion": 2,
+        "changedFields": [
+          "venueId"
+        ],
+        "occurredAt": "2026-10-30T16:00:00Z"
+      }
+    }
+  ]
+}

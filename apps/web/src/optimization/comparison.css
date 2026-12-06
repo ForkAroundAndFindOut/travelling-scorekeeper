@@ -1,0 +1,60 @@
+.scorekeeper-compare {
+  display: grid;
+  gap: 0.9rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.scorekeeper-compare :is(h2, h3, p) {
+  margin: 0;
+}
+
+.scorekeeper-route-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+}
+
+.scorekeeper-route-card {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-inline-size: 0;
+  padding: 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+.scorekeeper-route-objectives,
+.scorekeeper-route-card dt {
+  font-weight: 600;
+}
+
+.scorekeeper-route-card :is(ol, ul, dl) {
+  margin: 0;
+}
+
+.scorekeeper-route-card dl {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.scorekeeper-route-card dd {
+  margin: 0;
+}
+
+.scorekeeper-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.scorekeeper-compare :is(button, summary) {
+  min-block-size: 2.5rem;
+  font: inherit;
+}
+
+.scorekeeper-compare :is(button, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0.12rem;
+}

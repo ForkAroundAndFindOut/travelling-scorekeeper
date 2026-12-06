@@ -1,0 +1,12 @@
+{
+  "objectiveVersion": "objectives-v1",
+  "tiePolicyVersion": "ordered-assignment-ref-v1",
+  "balanced": {
+    "unpaidDriveHourCents": 2500,
+    "lowSlackConnectionCents": 2500,
+    "lowSlackThresholdSeconds": 1800,
+    "preferredStopCents": 1000
+  },
+  "minDriving": {"targetAssignments": 3},
+  "diversity": {"gridMeters": 50000, "maximumCorridorJaccard": 0.75}
+}

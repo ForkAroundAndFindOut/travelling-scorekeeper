@@ -1,0 +1,120 @@
+.w3-workspace {
+  container-type: inline-size;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(.65rem, 2vw, 1.5rem);
+  background: #f5f5ef;
+  color: #172c31;
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+.w3-workspace *, .w3-workspace *::before, .w3-workspace *::after { box-sizing: border-box; }
+.w3-workspace p { margin: .35rem 0; overflow-wrap: anywhere; }
+.w3-workspace h1, .w3-workspace h2, .w3-workspace h3 { margin: 0 0 .3rem; line-height: 1.2; }
+.w3-workspace h1 { font-size: clamp(1.6rem, 4vw, 2.35rem); }
+.w3-workspace h2 { font-size: 1.25rem; }
+.w3-workspace h3 { font-size: 1.05rem; }
+.w3-workspace a { color: #185c69; overflow-wrap: anywhere; }
+.w3-workspace :focus-visible { outline: 3px solid #006a80; outline-offset: 2px; }
+.w3-workspace button, .w3-workspace select, .w3-workspace input {
+  font: inherit;
+  color: inherit;
+}
+.w3-workspace button {
+  padding: .42rem .68rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid #849694;
+  border-radius: .4rem;
+  background: #fff;
+  cursor: pointer;
+}
+.w3-workspace button:disabled { opacity: .65; cursor: default; }
+.w3-workspace button[aria-pressed="true"], .w3-workspace .w3-primary {
+  background: #183f48;
+  color: #fff;
+  border-color: #183f48;
+}
+.w3-workspace label { display: grid; gap: .2rem; min-width: 0; }
+.w3-workspace input:not([type="checkbox"]), .w3-workspace select {
+  width: 100%;
+  min-width: 0;
+  padding: .42rem;
+  border: 1px solid #849694;
+  border-radius: .3rem;
+  background: #fff;
+}
+.w3-workspace fieldset { margin: 0; min-width: 0; border: 1px solid #b8c4bb; border-radius: .45rem; }
+.w3-workspace legend { font-weight: 650; }
+.w3-workspace summary { cursor: pointer; font-weight: 650; overflow-wrap: anywhere; }
+.w3-workspace-header, .w3-map-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.w3-workspace-header { justify-content: space-between; padding-bottom: .65rem; border-bottom: 2px solid #b8c5b5; }
+.w3-map-actions label { display: inline-flex; align-items: center; }
+.w3-setup, .w3-discovery-layout, .w3-planning-layout { display: grid; align-items: start; gap: .7rem; min-width: 0; }
+.w3-form-grid { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: .55rem 0; }
+.w3-form-grid > label, .w3-clock, .w3-filter-select { flex: 1 1 10rem; min-width: 0; }
+.w3-filter-select label { margin-bottom: .2rem; }
+.w3-clock { flex-basis: 15rem; }
+.w3-clock label + label { margin-top: .4rem; }
+.w3-control-panel, .w3-map, .w3-events {
+  background: #fff;
+  border: 1px solid #cbd5c9;
+  border-radius: .5rem;
+  padding: .75rem;
+  min-width: 0;
+}
+.w3-control-panel[open] > summary { margin-bottom: .55rem; }
+.w3-filters { background: #fff; padding: .25rem .75rem; }
+.w3-map-canvas { height: clamp(17rem, 51vh, 32rem); margin-top: .55rem; border-radius: .35rem; background: #dce9eb; }
+.w3-map-footer { font-size: .88rem; padding: .3rem 0; color: #405b5f; }
+.w3-workspace .w3-map-venue, .w3-workspace .w3-cluster,
+.w3-home-marker, .w3-stop-marker {
+  padding: .25rem .45rem;
+  line-height: 1;
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 1px #3d5353;
+  font-size: .88rem;
+  white-space: nowrap;
+}
+.w3-workspace .w3-map-venue { background: #a14318; color: #fff; }
+.w3-workspace .w3-cluster { background: #226773; color: #fff; min-width: 2rem; min-height: 2rem; }
+.w3-home-marker { background: #fff; color: #174a52; pointer-events: none; margin-top: 1.8rem; }
+.w3-stop-marker { background: #713d92; color: #fff; pointer-events: none; margin-top: -1.55rem; }
+.w3-count { color: #215c69; font-weight: 650; }
+.w3-rows, .w3-plain { padding: 0; margin: .55rem 0; list-style: none; }
+.w3-rows > li, .w3-plain > li { border-top: 1px solid #e1e6df; padding: .52rem 0; overflow-wrap: anywhere; }
+.w3-workspace .w3-event-link {
+  padding: .1rem .25rem; border-color: transparent; background: transparent;
+  color: #155785; font-weight: 650; text-decoration: underline; text-align: left;
+}
+.w3-events small { display: inline-block; }
+.w3-unlocated { background: #f5f5ef; padding: .65rem; margin: .55rem 0; border-radius: .4rem; }
+.w3-coverage dl { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .65rem 0; }
+.w3-coverage dd { margin: 0; font-weight: 650; }
+.w3-road-coverage { border-top: 1px solid #cbd5c9; padding-top: .6rem; }
+.w3-muted { color: #496465; font-size: .9rem; }
+.w3-details {
+  width: min(46rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid #849694;
+  border-radius: .75rem;
+  color: #172c31;
+  overflow-y: auto;
+  padding: 1rem;
+}
+.w3-details::backdrop { background: rgb(13 35 37 / .45); }
+.w3-details section { margin-top: 1rem; }
+.w3-close { margin-bottom: .7rem; }
+.w3-bookmark { padding: .7rem; background: #f3f4ee; }
+.w3-bookmark button { margin-top: .45rem; }
+@container (min-width: 60rem) {
+  .w3-discovery-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+@container (max-width: 35rem) {
+  .w3-details {
+    inset: auto 0 0; margin: 0; width: 100%; max-width: 100%;
+    max-height: 86dvh; border-radius: .75rem .75rem 0 0;
+  }
+}
