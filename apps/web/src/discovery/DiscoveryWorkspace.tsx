@@ -77,6 +77,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
   const [windowReset, setWindowReset] = useState(0)
   const [step, setStep] = useState<Step>("starting-point")
   const [resultView, setResultView] = useState<"list" | "map">("list")
+  const [showAllGames, setShowAllGames] = useState(false)
   const [planningSettingsOpen, setPlanningSettingsOpen] = useState(false)
   const [filters, setFilters] = useState<Filters>(props.initialFilters ?? {})
   const [policy, setPolicy] = useState<TravelPolicy>(props.initialPolicy ?? defaultPolicy)
@@ -99,16 +100,22 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
     return intersectAvailability(availability, dateWindow)
   }, [availability, dateWindow])
   const disjoint = Boolean(availability && dateWindow && !searchWindow)
-  const query = useMemo<SearchInput>(() => ({ filters, availability: searchWindow, origin: origin?.point ?? null, bbox }),
-    [filters, searchWindow, origin?.point, bbox])
-  const canSearch = localDatesValid && !disjoint
+  const searchBounds = showAllGames && resultView === "list" ? null : bbox
+  const query = useMemo<SearchInput>(() => ({
+    filters: showAllGames ? {} : filters,
+    availability: showAllGames ? null : searchWindow,
+    origin: origin?.point ?? null,
+    bbox: searchBounds,
+  }), [showAllGames, filters, searchWindow, origin?.point, searchBounds])
+  const canSearch = showAllGames || (localDatesValid && !disjoint)
   const search = useDiscovery(client, query, discovery && step === "find-games" && canSearch)
   const { result } = search
   const routeWindow = availability ?? dateWindow
   const launchInput: PlanLaunch | null = origin && routeWindow && validWindow
     ? {
         origin: { id: null, coordinateVersion: null, point: origin.point },
-        originTimeZone: zone, availability: routeWindow, planningTimeZone: zone, filters,
+        originTimeZone: zone, availability: routeWindow, planningTimeZone: zone,
+        filters: showAllGames ? {} : filters,
         policy: {
           maxDailyDriveHours: policy.maxDailyDriveHours, minimumRestHours: policy.minimumRestHours,
           contingencyFloorSeconds: policy.contingencyMinutes * 60,
@@ -275,8 +282,13 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
             <button type="button" aria-pressed={resultView === "list"} onClick={() => setResultView("list")}>List</button>
             <button type="button" aria-pressed={resultView === "map"} onClick={() => setResultView("map")}>Map</button>
           </div>
-          {bbox && resultView === "list" && <button type="button" onClick={() => setBbox(null)}>Clear map area</button>}
+          <label>
+            <input type="checkbox" checked={showAllGames} onChange={event => setShowAllGames(event.target.checked)} />
+            Show all games (QA)
+          </label>
+          {searchBounds && resultView === "list" && <button type="button" onClick={() => setBbox(null)}>Clear map area</button>}
         </div>
+        {showAllGames && <p>List shows the full game catalog. Pan the map to browse another area. Route checks still use your trip settings.</p>}
         {!canSearch && <p role="alert">{disjoint
           ? "Your exact availability falls outside the game dates."
           : "Set both game dates in Leagues & dates."}</p>}
