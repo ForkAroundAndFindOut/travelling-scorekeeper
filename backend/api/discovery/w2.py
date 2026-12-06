@@ -1,5 +1,7 @@
 """Build W3's catalog dependency from W2's released reader and W0 v1 facts."""
 
+from datetime import date
+
 from . import models
 from .catalog import InvalidCursor
 
@@ -22,13 +24,13 @@ def create_w2_catalog(reader, *, road_coverage, clock):
             return filters
 
         def _event(self, event, now):
-            return event_view(
+            result = event_view(
                 event_model(event), attribution=event["rightsReference"],
                 unresolved_location=event.get("locationLabel"),
-            ).model_copy(update={
-                "localDate": event.get("localDate") or event.get("sourceLocalDate"),
-                "planningAvailable": upcoming(event, now),
-            })
+            )
+            source_day = event.get("sourceLocalDate")
+            day = result.localDate or (date.fromisoformat(source_day) if source_day else None)
+            return result.model_copy(update={"localDate": day, "planningAvailable": upcoming(event, now)})
 
         def _venue(self, venue):
             if venue is None:

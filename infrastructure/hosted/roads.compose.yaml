@@ -24,12 +24,12 @@ services:
     command:
       - java
       - -Xmx1024m
-      - -DmaxRunningTime=10
+      - -DmaxRunningTime=12
       - -cp
       - /roads/brouter-1.7.10/brouter-1.7.10-all.jar
       - btools.server.RouteServer
       - /roads/segments
-      - /roads/brouter-1.7.10/profiles2
+      - /roads/qa-fast-profiles
       - /roads/custom
       - '17777'
       - '2'

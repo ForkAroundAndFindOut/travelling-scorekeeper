@@ -65,7 +65,7 @@ class BRouter:
             status, reason = "unavailable", "BROUTER_TIMEOUT"
             try:
                 if monotonic() < deadline:
-                    seconds, meters, coordinates = self.cached_route(*ends, 10)
+                    seconds, meters, coordinates = self.cached_route(*ends, 14)
                     snapped = coordinates[0], coordinates[-1]
                     if any(snap_distance(a, b) > 350 for a, b in zip(ends, snapped)):
                         status, reason = "out_of_coverage", "SNAP_TOO_FAR"
@@ -84,7 +84,7 @@ class BRouter:
         if estimate.status != "ok" or not estimate.snaps:
             return leg
         try:
-            seconds, meters, coordinates = self.cached_route(*(snap.input_coordinate for snap in estimate.snaps), 10)
+            seconds, meters, coordinates = self.cached_route(*(snap.input_coordinate for snap in estimate.snaps), 14)
             if ((seconds, meters) != (estimate.base_seconds, estimate.base_meters)
                     or (coordinates[0], coordinates[-1]) != tuple(snap.coordinate for snap in estimate.snaps)):
                 return replace(leg, status="unavailable", reason="ROAD_GEOMETRY_CHANGED")
