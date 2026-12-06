@@ -15,7 +15,7 @@ COPY --from=v2repo /apps/web/ ./
 COPY --from=v2repo /contracts/ /app/contracts/
 RUN SCOREKEEPER_WEB_BASE=/travellingscorekeeper/v2/ VITE_SCOREKEEPER_AUTH=tailscale VITE_SCOREKEEPER_BASEMAP=openfreemap npm run build
 
-FROM nginx:stable-alpine
+FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 RUN rm /etc/nginx/conf.d/default.conf
 COPY gateway.conf /etc/nginx/conf.d/scorekeeper.conf
 COPY --from=v1-build /app/apps/web/dist/ /usr/share/nginx/html/travellingscorekeeper/
