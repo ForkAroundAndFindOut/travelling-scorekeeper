@@ -1,3 +1,4 @@
+import { apiBase as defaultApiBase } from '../hosting';
 import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react'
 import {
   blankPlan, editorApi, referenceKey, RequestError, sameRef, type AssignmentRef, type Cost, type Draft,
@@ -59,7 +60,7 @@ function selectedKind(plan: Plan, ref: AssignmentRef): SelectionKind | 'optional
 }
 
 export function ItineraryWorkspace({
-  apiBase = '/api', fetcher = fetch, activeDraftId, initialPlan, assignment, suggestion, expense,
+  apiBase = defaultApiBase, fetcher = fetch, activeDraftId, initialPlan, assignment, suggestion, expense,
   onOpenDraft, onSuggestionApplied, onSearch,
 }: ItineraryWorkspaceProps) {
   const api = useMemo(() => editorApi(apiBase, fetcher), [apiBase, fetcher])

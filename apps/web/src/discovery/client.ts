@@ -1,6 +1,7 @@
+import { apiBase } from '../hosting';
 import type { BookmarkInput, DiscoveryClient, Origin, Point, SearchInput } from "./types"
 
-export function createDiscoveryClient(prefix = "/api", transport: typeof fetch = fetch): DiscoveryClient {
+export function createDiscoveryClient(prefix = apiBase, transport: typeof fetch = fetch): DiscoveryClient {
   async function request<T>(path: string, signal?: AbortSignal, method = "GET", input?: unknown): Promise<T> {
     const response = await transport(prefix + path, {
       method, signal, credentials: "same-origin", cache: "no-store",

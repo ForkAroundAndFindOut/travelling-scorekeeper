@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, ApiError } from './api';
 import { Workspace, type View } from './workspace';
+import { tailscaleAccess } from './hosting';
 import './app.css';
 
 type Session = { authenticated: boolean; mode: 'fixture' | 'private' };
@@ -52,11 +53,13 @@ function App() {
   let content: ReactNode;
   if (session.isPending) {
     content = <main id="main-content" className="sk-account"><p role="status">Checking your session…</p></main>;
-  } else if (session.error instanceof ApiError && session.error.status === 401) {
+  } else if (!tailscaleAccess && session.error instanceof ApiError && session.error.status === 401) {
     content = <LoginForm onSuccess={() => void session.refetch()} />;
   } else if (session.error) {
     content = <main id="main-content" className="sk-account">
-      <p role="alert">The planning server is unavailable.</p>
+      <p role="alert">{tailscaleAccess && session.error instanceof ApiError && [401, 403].includes(session.error.status)
+        ? 'Access is unavailable. Connect to Tailscale with the authorized account and try again.'
+        : 'The planning server is unavailable.'}</p>
       <button onClick={() => void session.refetch()}>Try again</button>
     </main>;
   } else {
@@ -78,7 +81,7 @@ function App() {
     <header className="sk-header">
       <div className="sk-brand">Travelling Scorekeeper</div>
       {session.data?.mode === 'fixture' && <span className="sk-mode">Synthetic data</span>}
-      {session.data?.mode === 'private' && <button className="sk-logout" onClick={async () => {
+      {!tailscaleAccess && session.data?.mode === 'private' && <button className="sk-logout" onClick={async () => {
         await api('/session', { method: 'DELETE' });
         queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'session' });
         await session.refetch();

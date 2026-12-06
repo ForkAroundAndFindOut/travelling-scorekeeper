@@ -1,3 +1,4 @@
+import { apiBase } from './hosting';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import type { StyleSpecification } from 'maplibre-gl';
@@ -271,7 +272,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
     {expense && <div className="sk-detail" role="dialog" aria-modal="false" aria-label="Expense estimate">
       <button onClick={() => setExpense(undefined)}>Close estimate</button>
       <ExpenseEstimateEditor target={expense} assignmentLabel={labels[expense.assignmentRef.eventId]}
-        ports={createExpenseEstimatePorts('/api', () => { setExpense(undefined); rerun(); })} />
+        ports={createExpenseEstimatePorts(apiBase, () => { setExpense(undefined); rerun(); })} />
     </div>}
   </>;
 }
