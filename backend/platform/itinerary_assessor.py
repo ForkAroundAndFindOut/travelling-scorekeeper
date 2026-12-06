@@ -11,7 +11,7 @@ from backend.finance.v1 import to_v1_ledger
 from backend.ingestion.schedules.storage import State as CatalogState
 from backend.itineraries.service import Frozen
 from backend.planning.validation.validator import VALIDATOR_VERSION, validate
-from backend.planning.validation.wire import prepare_v1, read_event, read_ref, write_validation
+from backend.planning.validation.wire import prepare_v1, read_ref, write_validation
 from backend.planning.windows.eligibility import AssignmentRef as ValidationRef
 from backend.routing.matrix.models import Estimate, TravelPair
 from contracts.v1.catalog import SportsEvent, Venue
@@ -151,29 +151,15 @@ class ItineraryAssessor:
                 "code": "PLANNING_INPUT_NEEDED", "message": "Set the origin and complete the trip availability.",
             }]}, "ledger": None, "snapshot": {"stops": [], "workWindows": [], "travel": []}}
 
-        events = {key: SportsEvent.model_validate(value) for key, value in frozen.facts["events"].items()}
-        venues = {key: Venue.model_validate(value) for key, value in frozen.facts["venues"].items()}
-        as_of = datetime.fromisoformat(frozen.facts["asOf"])
-        finances = FINANCE.validate_python(frozen.facts["finance"])
-        assignment_states = {
-            ValidationRef(state.assignment_ref.event_id, state.assignment_ref.session_id): state.status.value
-            for state in finances.assignment_states
-        }
         departure = raw.get("departureUtc")
         departures = {read_ref(plan.ordered_refs[0]): datetime.fromisoformat(departure.replace("Z", "+00:00"))} if (
             departure and plan.ordered_refs
         ) else {}
-        domain, snapshot, _ = prepare_v1(
-            plan, events=events, venues=venues, estimates=[], as_of=as_of, network_version=self.network,
-            assignment_states=assignment_states, departure_by_anchor=departures,
-            valid_until={} if self.preserve_fixture_clock else {
-                key: model.verified_at + timedelta(hours=12) for key, model in events.items()
-            },
-        )
+        domain, snapshot, events, venues, finances = self.validation_inputs(plan, frozen, departures)
         points = [domain.origin]
         facts = {}
         for ref in domain.ordered:
-            observation = read_event(ref, events.get(ref.event_id), venues)
+            observation = snapshot.events.get(ref)
             facts[ref] = observation
             if observation and observation.point:
                 points.append(observation.point)
@@ -183,7 +169,7 @@ class ItineraryAssessor:
         estimates = {edge.pair: edge for edge in self.estimator.estimate(pairs, self.network)}
         for point in points:
             same = TravelPair(point, point)
-            estimates[same] = Estimate(same, "ok", 0, 0, "same_location", as_of, self.network)
+            estimates[same] = Estimate(same, "ok", 0, 0, "same_location", snapshot.as_of, self.network)
         for override in raw.get("travelOverrides", []):
             target = facts.get(ValidationRef(*selection_key(override["toRef"])))
             origin_ref = override.get("fromRef")
@@ -194,12 +180,31 @@ class ItineraryAssessor:
                 pair = TravelPair(source, target.point)
                 original = estimates.get(pair)
                 distance = original.base_meters if original and original.status == "ok" else 0
-                estimates[pair] = Estimate(pair, "ok", seconds, distance, "manual_duration", as_of, self.network)
+                estimates[pair] = Estimate(pair, "ok", seconds, distance, "manual_duration", snapshot.as_of, self.network)
         validated = validate(domain, snapshot, estimates)
         boundary = write_validation(validated)
         ledger = to_v1_ledger(price_validated(validated, finances, planning_time_zone=plan.planning_time_zone))
         return {"validation": wire(boundary), "ledger": wire(ledger),
                 "snapshot": self._projection(plan, events, venues, validated, ledger)}
+
+    def validation_inputs(self, plan, frozen, departures=None):
+        """Resolve the same catalog and assignment state for saved plans and live previews."""
+        events = {key: SportsEvent.model_validate(value) for key, value in frozen.facts["events"].items()}
+        venues = {key: Venue.model_validate(value) for key, value in frozen.facts["venues"].items()}
+        as_of = datetime.fromisoformat(frozen.facts["asOf"])
+        finances = FINANCE.validate_python(frozen.facts["finance"])
+        assignment_states = {
+            ValidationRef(state.assignment_ref.event_id, state.assignment_ref.session_id): state.status.value
+            for state in finances.assignment_states
+        }
+        domain, snapshot, _ = prepare_v1(
+            plan, events=events, venues=venues, estimates=[], as_of=as_of, network_version=self.network,
+            assignment_states=assignment_states, departure_by_anchor=departures,
+            valid_until={} if self.preserve_fixture_clock else {
+                key: model.verified_at + timedelta(hours=12) for key, model in events.items()
+            },
+        )
+        return domain, snapshot, events, venues, finances
 
     @staticmethod
     def _projection(plan, events, venues, validated, ledger):

@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from .config import Settings
 
-COOKIE = "scorekeeper_session"
 SESSION_SECONDS = 8 * 60 * 60
 
 
@@ -32,7 +31,7 @@ def authenticated(request: Request, settings: Settings) -> bool:
     scheme, _, presented = authorization.partition(" ")
     if scheme.lower() == "bearer" and token_matches(presented, settings.token):
         return True
-    expiry, _, received = request.cookies.get(COOKIE, "").partition(".")
+    expiry, _, received = request.cookies.get(settings.session_cookie, "").partition(".")
     if not expiry.isascii() or not expiry.isdecimal() or len(expiry) > 12:
         return False
     return int(expiry) > int(time()) and token_matches(received, signature(expiry, settings))
@@ -46,7 +45,7 @@ def auth_router(settings: Settings) -> APIRouter:
         if not token_matches(credential.token, settings.token):
             raise HTTPException(401, detail={"code": "INVALID_CREDENTIAL", "message": "Access token was rejected"})
         expiry = str(int(time()) + SESSION_SECONDS)
-        response.set_cookie(COOKIE, f"{expiry}.{signature(expiry, settings)}", max_age=SESSION_SECONDS,
+        response.set_cookie(settings.session_cookie, f"{expiry}.{signature(expiry, settings)}", max_age=SESSION_SECONDS,
                             httponly=True, samesite="strict", secure=settings.secure_cookie, path="/")
         return {"authenticated": True, "mode": settings.mode}
 
@@ -58,6 +57,6 @@ def auth_router(settings: Settings) -> APIRouter:
 
     @router.delete("/session", status_code=204)
     def logout(response: Response):
-        response.delete_cookie(COOKIE, httponly=True, samesite="strict", secure=settings.secure_cookie)
+        response.delete_cookie(settings.session_cookie, httponly=True, samesite="strict", secure=settings.secure_cookie)
 
     return router

@@ -89,7 +89,11 @@ def test_fixture_catalog_draft_assessment_and_reviewed_formats():
         catalog = client.get("/events", params={"bbox": "-81,34,-76,38", "sportId": "basketball"})
         assert catalog.status_code == 200, catalog.text
         west = next(row["event"] for row in catalog.json()["events"] if row["event"]["name"] == "Synthetic West Game")
+        north = next(row["event"] for row in catalog.json()["events"] if row["event"]["name"] == "Synthetic North Game")
         ref = {"eventId": west["id"]}
+        football = client.get("/events", params={"bbox": "-81,34,-76,38", "sportId": "football"})
+        football.raise_for_status()
+        early = {"eventId": football.json()["events"][0]["event"]["id"]}
         profile = client.put("/finance/profiles/default", json={
             "expectedVersion": 0, "terms": {"work": {"hourlyUsd": "60"}, "travelHourlyUsd": "25"},
         })
@@ -104,6 +108,32 @@ def test_fixture_catalog_draft_assessment_and_reviewed_formats():
             "orderedRefs": [ref],
             "selections": {"required": [ref], "preferred": [], "excluded": [], "finalRef": ref},
         }
+        preview_input = {key: plan[key] for key in ("origin", "availability", "planningTimeZone")}
+        preview_input.update(originTimeZone=plan["planningTimeZone"], orderedRefs=[ref, early])
+        auto = client.post("/route-builder/preview", json={"input": preview_input, "optimize": True})
+        manual = client.post("/route-builder/preview", json={"input": preview_input, "optimize": False})
+        assert auto.status_code == manual.status_code == 200, (auto.text, manual.text)
+        auto, manual = auto.json(), manual.json()
+        assert auto["status"] == "feasible", auto
+        assert auto["optimal"] and [item["eventId"] for item in auto["orderedRefs"]] == [early["eventId"], ref["eventId"]]
+        assert auto["driveSeconds"] == sum(stop["driveSeconds"] for stop in auto["stops"])
+        assert all(stop["arrivalUtc"] for stop in auto["stops"])
+        assert manual["status"] == "infeasible" and not manual["optimal"]
+        assert [item["eventId"] for item in manual["orderedRefs"]] == [ref["eventId"], early["eventId"]]
+        assert any(problem["lateSeconds"] > 0 and problem["ref"]["eventId"] == early["eventId"]
+                   for problem in manual["conflicts"] if problem["lateSeconds"] is not None)
+        preview_input["orderedRefs"] = [ref, early, {"eventId": north["id"]}]
+        overlap = client.post("/route-builder/preview", json={"input": preview_input, "optimize": True}).json()
+        assert overlap["status"] == "infeasible" and len(overlap["orderedRefs"]) == 3
+        assert {"code": "OVERLAP", "ref": north["id"], "from": west["id"]} in [
+            {"code": problem["code"], "ref": problem["ref"]["eventId"], "from": problem["fromRef"]["eventId"]}
+            for problem in overlap["conflicts"] if problem["ref"] and problem["fromRef"]
+        ]
+        preview_input["orderedRefs"] = [ref, {"eventId": "unknown-game"}]
+        unresolved = client.post("/route-builder/preview", json={"input": preview_input, "optimize": True}).json()
+        assert unresolved["status"] == "indeterminate" and len(unresolved["orderedRefs"]) == 2
+        assert unresolved["conflicts"][0]["code"] == "EVENT_MISSING"
+
         created = client.post("/itineraries", json={"title": "Fixture trip", "plan": plan})
         assert created.status_code in (200, 201), created.text
         draft = created.json()

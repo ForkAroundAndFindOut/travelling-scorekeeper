@@ -34,3 +34,21 @@ def test_private_request_fails_closed_and_scopes_authenticated_requests():
         assert client.delete("/session").status_code == 204
         assert client.get("/owner").status_code == 401
         assert client.get("/owner", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+
+def test_private_instances_keep_separate_sessions_on_the_same_host():
+    token = "only-a-test-token-for-private-mode"
+    config = dict(mode="private", owner_id="test-owner", token=token, database_url="sqlite://")
+    with TestClient(create_app(Settings(**config)), base_url="http://testserver:48273") as v1, TestClient(
+        create_app(Settings(**config, session_cookie="scorekeeper_ui_v2_session")),
+        base_url="http://testserver:48274",
+    ) as v2:
+        v1.post("/session", json={"token": token}).raise_for_status()
+        v2.cookies.update(v1.cookies)
+        assert v2.get("/session").status_code == 401
+        v2.post("/session", json={"token": token}).raise_for_status()
+        v1.cookies.update(v2.cookies)
+        assert v1.get("/session").status_code == v2.get("/session").status_code == 200
+        assert v2.delete("/session").status_code == 204
+        assert v2.get("/session").status_code == 401
+        assert v1.get("/session").status_code == 200

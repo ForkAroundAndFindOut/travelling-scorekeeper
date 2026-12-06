@@ -34,6 +34,7 @@ from .config import Settings
 from .itinerary_assessor import ItineraryAssessor
 from .optimizer_bridge import build_optimizer
 from .optimizer_runtime import itinerary_results, itinerary_search, optimization_finance
+from .route_builder import create_router as route_builder_router
 from . import synthetic
 
 
@@ -126,8 +127,9 @@ def runtime_services(settings: Settings, engine) -> RuntimeServices:
         freeze_finance=optimization_finance(finance, fixture=fixture),
         include_geometry=True, schedule_valid_for=None if fixture else timedelta(hours=12),
     )
+    assessor = ItineraryAssessor(estimator, clock=clock, preserve_fixture_clock=fixture)
     itinerary = create_service(
-        engine, ItineraryAssessor(estimator, clock=clock, preserve_fixture_clock=fixture),
+        engine, assessor,
         results=itinerary_results(optimizer), optimize=itinerary_search(optimizer),
     )
 
@@ -179,6 +181,7 @@ def runtime_services(settings: Settings, engine) -> RuntimeServices:
         pin_router(saved_items, discovery),
         origin_router(saved_items, zone_resolver=ZoneLookup(catalog_reader)),
         itinerary_router(itinerary),
+        route_builder_router(engine, assessor),
         optimization_router(optimizer, principal),
         workspace,
     )
