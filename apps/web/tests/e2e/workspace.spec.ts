@@ -29,7 +29,8 @@ test('compare three fixture routes, adopt one, and reopen its saved revision', a
     expect([200, 409]).toContain(created.status());
   }
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Discovery' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build your route' })).toBeVisible();
+  await page.getByText(/^Filter games/).click();
   await page.getByRole('combobox', { name: 'Sport', exact: true }).selectOption('basketball');
   const completed = page.waitForResponse(async response =>
     response.url().includes('/api/optimization/jobs/') && response.ok() &&

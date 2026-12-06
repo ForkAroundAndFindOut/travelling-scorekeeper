@@ -20,7 +20,7 @@ class PreviewInput(WireModel):
     availability: TimeWindow
     planning_time_zone: TimeZone
     policy: Policy = Field(default_factory=Policy)
-    ordered_refs: list[AssignmentRef] = Field(min_length=1, max_length=100)
+    ordered_refs: list[AssignmentRef] = Field(min_length=1)
     profile_id: Id = "default"
 
     @model_validator(mode="after")

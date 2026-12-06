@@ -109,12 +109,43 @@
 .w3-close { margin-bottom: .7rem; }
 .w3-bookmark { padding: .7rem; background: #f3f4ee; }
 .w3-bookmark button { margin-top: .45rem; }
-@container (min-width: 60rem) {
-  .w3-discovery-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-}
 @container (max-width: 35rem) {
   .w3-details {
     inset: auto 0 0; margin: 0; width: 100%; max-width: 100%;
     max-height: 86dvh; border-radius: .75rem .75rem 0 0;
   }
 }
+.w3-workspace--builder {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: clamp(.75rem, 2.22vw, 2rem);
+  background: #f1f6f0;
+  color: #173a35;
+}
+.w3-workspace--builder .w3-workspace-header { border-bottom: 0; padding-bottom: 0; }
+.w3-workspace--builder .w3-workspace-header p,
+.w3-results-heading p:not(.rb-count), .w3-game-time, .w3-game-facts { color: #506a62; }
+.w3-workspace--builder .w3-primary { background: #174d40; border-color: #174d40; }
+.w3-discovery-layout { gap: 18px; }
+.w3-events { border-color: #d8e5dc; border-radius: 12px; padding: clamp(16px, 2vw, 20px); }
+.w3-results-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.w3-results-heading .rb-count { margin: 0; }
+.w3-filter-panel { margin: .75rem 0; background: #f3f7f3; }
+.w3-game-row { display: grid; gap: .45rem; align-items: center; }
+.w3-game-time { font-size: .8rem; }
+.w3-game-facts { min-width: 0; font-size: .875rem; }
+.w3-game-facts h3 button { padding-left: 0; transition: color 120ms; }
+.w3-game-facts h3 button:hover { color: #174d40; }
+.w3-workspace .w3-add-game { min-height: 44px; justify-self: start; white-space: nowrap; font-weight: 650; }
+@container (min-width: 60rem) {
+  .w3-workspace--builder .w3-setup { grid-template-columns: 1fr .7fr 1.6fr; }
+  .w3-discovery-layout { grid-template-columns: minmax(0, 1fr) minmax(410px, .85fr); }
+  .w3-game-row { grid-template-columns: minmax(110px, .32fr) minmax(0, 1fr) auto; gap: .85rem; }
+  .w3-game-time { max-width: 11rem; }
+}
+.w3-workspace .w3-event-link { font-size:1rem }
+.w3-workspace .w3-rows > li { padding:1rem 0 }
+.w3-workspace .w3-filters { border-radius:.6rem; border:1px solid #d8e5dc }
+.w3-section-nav { display:none; gap:.5rem }
+.w3-section-nav a { display:inline-flex; align-items:center; min-height:44px; padding:.5rem .8rem; border:1px solid #a8bfb1; border-radius:.5rem; background:#fff; font-weight:650; text-decoration:none }
+@media(max-width:700px) { .w3-section-nav { display:flex } }

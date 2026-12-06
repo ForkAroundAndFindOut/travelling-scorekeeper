@@ -105,6 +105,8 @@ function selectedRoute(result: OptimizationResult, networkVersion: string, label
 export function Workspace({ view, setView, fixture }: { view: View; setView: (view: View) => void; fixture: boolean }) {
   const options = useQuery({ queryKey: ['workspace-options'], queryFn: () => api<Options>('/workspace/options') });
   const [picks, setPicks] = useState<Record<string, { ref: AssignmentRef; kind: Selection }>>({});
+  const [builderPlan, setBuilderPlan] = useState<Partial<Plan>>();
+  const [builderLabels, setBuilderLabels] = useState<Record<string, string>>({});
   const [assignment, setAssignment] = useState<{ ref: AssignmentRef; label: string }>();
   const [request, setRequest] = useState<SubmitRequest>();
   const [jobId, setJobId] = useState<string>();
@@ -208,12 +210,17 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
           const retained = Object.fromEntries(Object.entries(prior).filter(([, item]) => kind !== 'final' || item.kind !== 'final'));
           return { ...retained, [referenceKey(ref)]: { ref, kind } };
         })}
-        onAddToRoute={ref => {
-          void discovery.event(ref.eventId, new AbortController().signal).then(row => {
-            setAssignment({ ref, label: row.event.name });
-            setView('itinerary');
-          }).catch(error => setProblem(error.message));
+        onReviewBuilder={(launch, stops) => {
+          const orderedRefs = stops.map(stop => stop.ref);
+          setBuilderLabels(Object.fromEntries(stops.map(stop => [referenceKey(stop.ref), stop.label])));
+          const { filters: _filters, ...trip } = launch;
+          setBuilderPlan({ ...trip, orderedRefs, fixedCommitments: [],
+            selections: { required: [], preferred: [], excluded: [], finalRef: null } });
+          setAssignment(undefined);
+          setSuggestion(undefined);
+          setView('itinerary');
         }}
+        onWorkStatus={(ref, label) => setAssignment({ ref, label })}
         onParkingEstimate={ref => {
           const id = `parking:${referenceKey(ref)}`;
           setExpense({ lineId: id, expenseId: id, expenseKind: 'parking',
@@ -222,9 +229,8 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
         onExploreRoutes={explore}
         renderPlanning={({ launchInput, focusMap }) => {
           if (view === 'itinerary') {
-            const initialPlan: Partial<Plan> = { ...launchInput, orderedRefs: assignments, selections: selection };
-            return <>{assignment && <AssignmentStatusEditor refValue={assignment.ref} label={assignment.label} />}
-              <ItineraryWorkspace initialPlan={initialPlan} assignment={assignment} suggestion={suggestion}
+            const initialPlan: Partial<Plan> = builderPlan ?? { ...launchInput, orderedRefs: assignments, selections: selection };
+            return <><ItineraryWorkspace initialPlan={initialPlan} initialLabels={builderLabels} focusOnMount={Boolean(builderPlan)} suggestion={suggestion}
               onSuggestionApplied={() => setSuggestion(undefined)}
               onSearch={response => {
                 const result = response as OptimizationResponse;
@@ -248,6 +254,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
               onViewDetails={route => setDetails(job.data?.results.find(result => result.id === route.resultId))}
               onUseRoute={route => {
                 setAssignment(undefined);
+                setBuilderPlan(undefined);
                 setSuggestion({ jobId: route.jobId, resultId: route.resultId,
                   targetDraftId: route.originatingDraft?.draftId });
                 setView('itinerary');
@@ -261,6 +268,10 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
           </>;
         }} />
     </div>
+    {assignment && <div className="sk-detail" role="dialog" aria-label="Edit work status">
+      <button onClick={() => setAssignment(undefined)}>Close work status</button>
+      <AssignmentStatusEditor refValue={assignment.ref} label={assignment.label} />
+    </div>}
     {details && <div className="sk-detail" role="dialog" aria-modal="false" aria-label="Route details">
       <button onClick={() => setDetails(undefined)}>Close details</button>
       <h2>Route details</h2>

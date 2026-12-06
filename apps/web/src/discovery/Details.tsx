@@ -18,7 +18,8 @@ type Props = {
   close: () => void
   open: (target: DetailTarget) => void
   onSelection?: (event: AssignmentRef, selection: Selection) => void
-  onAddToRoute?: (event: AssignmentRef) => void
+  onAddToRoute?: (event: AssignmentRef, label: string, detail?: string) => void
+  onWorkStatus?: (event: AssignmentRef, label: string) => void
   onParkingEstimate?: (event: AssignmentRef) => void
   selection?: Selection
 }
@@ -115,7 +116,8 @@ export function Details(props: Props) {
       {event.attribution && <p className="w3-muted">{event.attribution}</p>}
       {props.selection && <p>Selection · {props.selection}</p>}
       {ref && <div className="w3-map-actions">
-        {props.onAddToRoute && <button type="button" onClick={() => props.onAddToRoute!(ref)}>Add to manual route</button>}
+        {props.onAddToRoute && <button type="button" className="w3-primary" onClick={() => props.onAddToRoute!(ref, event.name, [venue?.name, venueTime(event)].filter(Boolean).join(" · "))}>Add to route</button>}
+        {props.onWorkStatus && <button type="button" onClick={() => props.onWorkStatus!(ref, event.name)}>Work status</button>}
         {props.onSelection && (["required", "preferred", "excluded", "final"] as const).map(selection =>
           <button type="button" key={selection} aria-pressed={selection === props.selection}
             onClick={() => props.onSelection!(ref, selection)}>{selection === "final" ? "Set as final" : `Mark ${selection}`}</button>,

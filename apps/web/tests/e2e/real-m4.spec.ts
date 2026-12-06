@@ -12,7 +12,8 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   const credential = page.getByLabel('Access token', { exact: true });
   await credential.fill(token);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Discovery', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build your route', exact: true })).toBeVisible();
+  await page.getByText('Map and saved locations', { exact: true }).click();
   await expect(page.getByRole('region', { name: 'Discovery map' })).toBeVisible();
   if (process.env.SCOREKEEPER_M4_REQUIRE_ONLINE_BASEMAP === '1') {
     await expect(page.getByRole('link', { name: /OpenStreetMap contributors/ })).toBeVisible({ timeout: 15_000 });
@@ -20,8 +21,10 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   await page.getByText(/^Starting point ·/).click();
   await page.getByRole('button', { name: 'Use M4 Raleigh origin' }).first().click();
   await expect(page.getByText('Saved pins · 2', { exact: true })).toBeVisible();
+  await page.getByText(/^Trip settings ·/).click();
   await page.getByLabel('Earliest departure', { exact: true }).fill('2026-12-04T08:00');
   await page.getByLabel('Latest completion', { exact: true }).fill('2026-12-06T22:00');
+  await page.getByText(/^Filter games/).click();
   await page.getByRole('combobox', { name: 'Sport', exact: true }).selectOption('basketball');
   await page.getByRole('combobox', { name: 'League', exact: true }).selectOption('ncaa-mbb');
   await page.getByRole('combobox', { name: 'Team', exact: true }).selectOption(proof.checks.P4.teamId);
@@ -158,7 +161,17 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   await page.keyboard.press('Escape');
 
   await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'My routes' }).click();
-  await page.getByRole('button', { name: /M4 updated evaluation route/ }).first().click();
+  const library = page.getByRole('complementary', { name: 'My routes' });
+  const retained = library.getByRole('button', { name: /M4 updated evaluation route/ }).first();
+  const more = library.getByRole('button', { name: 'More routes', exact: true });
+  const items = library.getByRole('listitem');
+  await expect(items.first()).toBeVisible();
+  while (!await retained.isVisible() && await more.isVisible()) {
+    const count = await items.count();
+    await more.click();
+    await expect.poll(() => items.count()).toBeGreaterThan(count);
+  }
+  await retained.click();
   await expect(page.getByRole('textbox', { name: 'Route name' })).toHaveValue('M4 updated evaluation route');
   await reviewTrigger.click();
   await expect(review).toBeVisible();

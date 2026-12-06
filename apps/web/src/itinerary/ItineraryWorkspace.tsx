@@ -13,6 +13,8 @@ export type ItineraryWorkspaceProps = {
   fetcher?: typeof fetch
   activeDraftId?: string
   initialPlan?: Partial<Plan>
+  focusOnMount?: boolean
+  initialLabels?: Record<string, string>
   assignment?: {ref: AssignmentRef; label: string; selection?: SelectionKind}
   suggestion?: ResultSelection
   expense?: Cost
@@ -60,7 +62,7 @@ function selectedKind(plan: Plan, ref: AssignmentRef): SelectionKind | 'optional
 }
 
 export function ItineraryWorkspace({
-  apiBase = defaultApiBase, fetcher = fetch, activeDraftId, initialPlan, assignment, suggestion, expense,
+  apiBase = defaultApiBase, fetcher = fetch, activeDraftId, initialPlan, focusOnMount, initialLabels, assignment, suggestion, expense,
   onOpenDraft, onSuggestionApplied, onSearch,
 }: ItineraryWorkspaceProps) {
   const api = useMemo(() => editorApi(apiBase, fetcher), [apiBase, fetcher])
@@ -86,6 +88,8 @@ export function ItineraryWorkspace({
   const lastAssignment = useRef<typeof assignment>(undefined)
   const saveRetry = useRef<{body: string; key: string} | null>(null)
   const changed = !draft || JSON.stringify(plan) !== JSON.stringify(draft.plan) || title !== draft.title
+
+  useEffect(() => { if (focusOnMount) initialEditor.current?.focus() }, [focusOnMount])
 
   function install(value: Draft, focus = false) {
     active.current = value.id
@@ -167,7 +171,7 @@ export function ItineraryWorkspace({
   function label(ref: AssignmentRef) {
     if (assignment && sameRef(ref, assignment.ref)) return assignment.label
     const snapshot = draft?.assessment.snapshot ?? draft?.assessment.previous?.snapshot ?? draft?.approved.snapshot
-    return snapshot?.stops?.find(stop => sameRef(stop.assignmentRef, ref))?.label ??
+    return snapshot?.stops?.find(stop => sameRef(stop.assignmentRef, ref))?.label ?? initialLabels?.[referenceKey(ref)] ??
       (ref.sessionId ? `${ref.eventId} / ${ref.sessionId}` : ref.eventId)
   }
 
@@ -411,19 +415,19 @@ export function ItineraryWorkspace({
               })}>Approve current assessment</button>}
             {validation?.minimumSlackSeconds != null && <p>Minimum slack {Math.floor(validation.minimumSlackSeconds / 60)} min</p>}
             {[...validation?.violations ?? [], ...validation?.warnings ?? []].map((reason, index) =>
-              <p key={index}>{reason.message}{reason.refs?.length ? ` · ${reason.refs.map(label).join(', ')}` : ''}</p>)}
+              <p key={index}>{reason.message}{reason.refs?.length ? ` Â· ${reason.refs.map(label).join(', ')}` : ''}</p>)}
             {!!timeline.length && <ol>{timeline.map((item, index) => <li key={index}>
-              <strong>{item.kind}{item.ref ? ` · ${label(item.ref)}` : ''}</strong>{' '}
+              <strong>{item.kind}{item.ref ? ` Â· ${label(item.ref)}` : ''}</strong>{' '}
               <time dateTime={item.startUtc}>{displayTime(item.startUtc, item.displayZone || plan.planningTimeZone)}</time>
-              {' – '}<time dateTime={item.endUtc}>{displayTime(item.endUtc, item.displayZone || plan.planningTimeZone)}</time>
+              {' â€“ '}<time dateTime={item.endUtc}>{displayTime(item.endUtc, item.displayZone || plan.planningTimeZone)}</time>
             </li>)}</ol>}
           </section>
           {ledger && <section aria-label="Itinerary costs">
             <h3>Itinerary costs</h3>
             <p>Net {ledger.netCents == null ? 'unknown' : usd(ledger.netCents)}</p>
             <ul>{ledger.lines.map((line, index) => <li key={line.id ?? line.lineId ?? index}>
-              {line.label ?? line.kind} · {line.amountCents == null ? 'Unknown' : usd(line.amountCents)}
-              {' · '}{line.valuation ?? line.status}
+              {line.label ?? line.kind} Â· {line.amountCents == null ? 'Unknown' : usd(line.amountCents)}
+              {' Â· '}{line.valuation ?? line.status}
             </li>)}</ul>
             {ledger.missingLines?.map((line, index) => <p key={line.expenseLineId ?? line.lineId ?? index}>
               {line.reason}{' '}<button type="button" onClick={() => {
