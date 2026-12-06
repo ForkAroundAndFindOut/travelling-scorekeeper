@@ -1,0 +1,137 @@
+name: travelling-scorekeeper-hosted
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://scorekeeper:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/scorekeeper
+  SCOREKEEPER_MODE: private
+  SCOREKEEPER_OWNER_ID: ${SCOREKEEPER_OWNER_ID:?set the owner of the restored data}
+  SCOREKEEPER_TOKEN: ${SCOREKEEPER_TOKEN:?set the private gateway credential}
+  SCOREKEEPER_SECURE_COOKIE: "1"
+  OSRM_URL: http://osrm:5000
+  OSRM_NETWORK_VERSION: ${OSRM_NETWORK_VERSION:?set the graph fingerprint}
+  OSRM_COVERAGE_FILE: /routing/coverage.geojson
+
+x-python: &python
+  init: true
+  restart: unless-stopped
+  networks: [application]
+  environment: *app-env
+  volumes:
+    - type: bind
+      source: ${SCOREKEEPER_GRAPH_DIR:?set the verified graph directory}/coverage.geojson
+      target: /routing/coverage.geojson
+      read_only: true
+      bind:
+        create_host_path: false
+
+x-api: &api
+  <<: *python
+  command: [python, -m, uvicorn, backend.platform.app:app, --host, 0.0.0.0, --port, "8000", --no-access-log, --no-proxy-headers]
+  depends_on:
+    db:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+  healthcheck:
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2).close()"]
+    interval: 10s
+    timeout: 3s
+    retries: 12
+
+services:
+  db:
+    image: postgis/postgis:16-3.7@sha256:598aed6d6c562b21e071701e6f8ac3092eece7ae332418347025f9e38bcb351f
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scorekeeper
+      POSTGRES_USER: scorekeeper
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, scorekeeper, -d, scorekeeper]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [application]
+
+  migrate:
+    image: travelling-scorekeeper/hosted-v2:${SCOREKEEPER_RELEASE_V2:?set v2 commit}
+    command: [python, -m, alembic, upgrade, head]
+    environment:
+      DATABASE_URL: postgresql+psycopg://scorekeeper:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/scorekeeper
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [application]
+
+  api-v1:
+    <<: *api
+    image: travelling-scorekeeper/hosted-v1:${SCOREKEEPER_RELEASE_V1:?set v1 commit}
+    build:
+      context: ${SCOREKEEPER_CHECKOUT_V1:?set the v1 checkout}
+      dockerfile: infrastructure/docker/backend.Dockerfile
+
+  api-v2:
+    <<: *api
+    image: travelling-scorekeeper/hosted-v2:${SCOREKEEPER_RELEASE_V2:?set v2 commit}
+    build:
+      context: ${SCOREKEEPER_CHECKOUT_V2:?set the v2 checkout}
+      dockerfile: infrastructure/docker/backend.Dockerfile
+
+  worker:
+    <<: *python
+    image: travelling-scorekeeper/hosted-v2:${SCOREKEEPER_RELEASE_V2:?set v2 commit}
+    command: [python, -m, backend.platform.worker]
+    depends_on:
+      api-v2:
+        condition: service_healthy
+      osrm:
+        condition: service_started
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend@sha256:b1ca5d72da456e82f81b8732a095c2357b00710099efa844040d1eb40b4b5386
+    platform: linux/amd64
+    restart: unless-stopped
+    command: [osrm-routed, --algorithm, ch, --max-table-size, "50", /routing/region.osrm]
+    volumes:
+      - type: bind
+        source: ${SCOREKEEPER_GRAPH_DIR:?set the verified graph directory}
+        target: /routing
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [application]
+
+  gateway:
+    image: travelling-scorekeeper/gateway:${SCOREKEEPER_RELEASE_V1:?set v1 commit}-${SCOREKEEPER_RELEASE_V2:?set v2 commit}
+    build:
+      context: .
+      dockerfile: gateway.Dockerfile
+      additional_contexts:
+        v1repo: ${SCOREKEEPER_CHECKOUT_V1:?set the v1 checkout}
+        v2repo: ${SCOREKEEPER_CHECKOUT_V2:?set the v2 checkout}
+    restart: unless-stopped
+    depends_on:
+      api-v1:
+        condition: service_healthy
+      api-v2:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:${SCOREKEEPER_GATEWAY_PORT:-18743}:8080
+    volumes:
+      - type: bind
+        source: ${SCOREKEEPER_CONFIG_DIR:?set the private config directory}
+        target: /run/scorekeeper
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [application, edge]
+
+networks:
+  application:
+    internal: true
+  edge: {}
+
+volumes:
+  db-data:
