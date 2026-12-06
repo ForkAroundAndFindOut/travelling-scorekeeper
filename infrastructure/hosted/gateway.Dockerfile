@@ -20,3 +20,4 @@ RUN rm /etc/nginx/conf.d/default.conf
 COPY gateway.conf /etc/nginx/conf.d/scorekeeper.conf
 COPY --from=v1-build /app/apps/web/dist/ /usr/share/nginx/html/travellingscorekeeper/
 COPY --from=v2-build /app/apps/web/dist/ /usr/share/nginx/html/travellingscorekeeper/v2/
+RUN chmod -R a+rX /usr/share/nginx/html/travellingscorekeeper
