@@ -6,10 +6,10 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 
-COPY alembic.ini ./
-COPY backend ./backend
-COPY contracts ./contracts
-COPY database/migrations ./database/migrations
-COPY infrastructure/docker/osrm_stub.py ./infrastructure/docker/osrm_stub.py
+COPY --chown=65532:65532 alembic.ini ./
+COPY --chown=65532:65532 backend ./backend
+COPY --chown=65532:65532 contracts ./contracts
+COPY --chown=65532:65532 database/migrations ./database/migrations
+COPY --chown=65532:65532 infrastructure/docker/osrm_stub.py ./infrastructure/docker/osrm_stub.py
 
 USER 65532:65532
