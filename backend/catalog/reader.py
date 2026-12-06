@@ -134,6 +134,9 @@ class CatalogReader:
             raise ValueError("Page by events or venues")
         filters, bbox, origin = filters or {}, _bounds(bbox), point(origin)
         ranges = _filter_times(filters)
+        radius = filters.get("radiusMiles")
+        if radius is not None and origin is None:
+            raise ValueError("A radius requires an origin")
         with self.store.transaction() as state:
             events, venues = self._discovery_rows(state, bbox)
             coverage = state.all("catalog_coverage")
@@ -149,13 +152,16 @@ class CatalogReader:
                 continue
             venue = venues.get(event.get("venueId"))
             if not venue or not venue.get("point"):
-                unlocated.append(event)
+                if filters.get("includeUnlocated", True):
+                    unlocated.append(event)
             elif _contains(bbox, venue["point"]):
                 grouped.setdefault(venue["id"], []).append(event)
         groups = [{"venue": venues[venue_id], "events": games, "eventCount": len(games),
                    "eventIds": sorted(event["id"] for event in games),
                    "distanceMeters": _distance(origin, venues[venue_id]["point"])}
                   for venue_id, games in grouped.items()]
+        if radius is not None:
+            groups = [group for group in groups if group["distanceMeters"] <= radius * 1609.344]
         groups.sort(key=lambda group: (group["distanceMeters"] or 0, group["venue"]["id"]))
         fingerprint = _digest([
             filters, bbox, origin, limit, page_by,

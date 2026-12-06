@@ -16,7 +16,7 @@ class DiscoveryCatalog:
 
     @staticmethod
     def _filters(value):
-        raw = value.model_dump(mode="json", exclude_none=True, exclude={"leagueId", "leagueIds"})
+        raw = value.model_dump(mode="json", exclude_none=True, exclude_defaults=True, exclude={"leagueId", "leagueIds"})
         if value.selected_league_ids:
             raw["leagueIds"] = list(value.selected_league_ids)
         for field in ("sportId", "teamId"):

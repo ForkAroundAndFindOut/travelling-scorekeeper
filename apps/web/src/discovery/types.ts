@@ -144,6 +144,8 @@ export type DataHealth = {
 export type BookmarkInput = { venueId: string; eventId?: string | null; notes?: string }
 export type Bookmark = Required<BookmarkInput> & { id: string; createdAt: string }
 export type SearchInput = {
+  radiusMiles?: number
+  includeUnlocated?: boolean
   filters: Filters
   availability: Availability | null
   origin: Point | null

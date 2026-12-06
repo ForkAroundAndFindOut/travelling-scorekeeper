@@ -49,6 +49,14 @@ def test_w2_publication_through_w3_catalog_port():
         assert page.unlocated[0].event.venueId is None
         assert page.coverage[0].publishedCount == 4
         assert page.roadCoverage.status == "unavailable"
+        radius = filters.model_copy(update={"radiusMiles": 1, "includeUnlocated": False})
+        near = reader.search(radius, None, point, None, 1, "events")
+        assert (near.totalEvents, near.totalVenues, near.totalUnlocated) == (2, 1, 0)
+        assert near.mapVenues[0].eventCount == 2 and near.nextCursor
+        assert near.events[0].event.id in near.mapVenues[0].eventIds
+        assert not near.unlocated
+        with pytest.raises(InvalidCursor):
+            reader.search(filters, None, point, near.nextCursor, 1, "events")
         second = reader.search(filters, None, point, page.nextCursor, 1, "venues")
         overseas = second.venues[0].venue
         assert overseas.timeZone == "Europe/London"

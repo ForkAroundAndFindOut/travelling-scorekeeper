@@ -30,6 +30,8 @@ export function createDiscoveryClient(prefix = apiBase, transport: typeof fetch 
       const params = query(input)
       params.set("limit", "6")
       if (input.bbox) params.set("bbox", input.bbox.join(","))
+      if (input.radiusMiles !== undefined) params.set("radiusMiles", String(input.radiusMiles))
+      if (input.includeUnlocated === false) params.set("includeUnlocated", "false")
       if (input.origin) {
         params.set("originLatitude", String(input.origin.latitude))
         params.set("originLongitude", String(input.origin.longitude))

@@ -11,6 +11,7 @@ type Props = {
   venues: MapVenue[]
   marks: Record<string, string>
   onViewport: (bounds: Bounds) => void
+  onUnavailable?: () => void
   onVenue: (id: string) => void
   onPick?: (point: Point) => void
   route?: RouteOverlay
@@ -63,6 +64,7 @@ export function DiscoveryMap(props: Props) {
     } catch {
       setAvailable(false)
       setReady(false)
+      latest.current.onUnavailable?.()
       return
     }
     setAvailable(true)

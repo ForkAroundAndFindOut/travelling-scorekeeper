@@ -101,3 +101,13 @@ def test_wrapped_viewport_distinguishes_longitude_from_latitude():
     params = WINDOW | {"bbox": "170,-90,-170,90"}
     assert CLIENT.get("/events", params=params).json()["totalVenues"] == 0
     assert CLIENT.get("/events", params={"bbox": "nan,-90,180,90"}).status_code == 422
+
+
+def test_search_area_and_unlocated_filters():
+    assert CLIENT.get("/events", params={"radiusMiles": 1}).status_code == 422
+    result = CLIENT.get("/events", params=WINDOW | LOCAL | {"radiusMiles": 1, "includeUnlocated": False})
+    assert result.status_code == 200
+    page = result.json()
+    assert (page["totalEvents"], page["totalVenues"], page["totalUnlocated"]) == (3, 1, 0)
+    assert {row["event"]["id"] for row in page["events"]} == set(page["mapVenues"][0]["eventIds"])
+    assert not page["unlocated"]

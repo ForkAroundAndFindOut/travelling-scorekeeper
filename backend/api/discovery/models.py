@@ -20,6 +20,8 @@ class SearchFilters(BaseModel):
     leagueId: str | None = None
     teamId: str | None = None
     leagueIds: tuple[str, ...] = Field(default=(), repr=False)
+    radiusMiles: float | None = Field(default=None, gt=0, allow_inf_nan=False, repr=False)
+    includeUnlocated: bool = Field(default=True, repr=False)
 
     @property
     def selected_league_ids(self) -> tuple[str, ...]:

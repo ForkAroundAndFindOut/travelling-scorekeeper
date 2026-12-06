@@ -65,6 +65,7 @@ const steps = [
   { id: "current-route", label: "Manage route" },
 ] as const
 type Step = typeof steps[number]["id"]
+type SearchArea = "all" | "map" | "radius"
 
 export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
   const { client, filterOptions, mode = "discovery" } = props
@@ -76,8 +77,12 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
   const [validWindow, setValidWindow] = useState(true)
   const [windowReset, setWindowReset] = useState(0)
   const [step, setStep] = useState<Step>("starting-point")
-  const [resultView, setResultView] = useState<"list" | "map">("list")
+  const [resultView, setResultView] = useState<"list" | "map">("map")
   const [showAllGames, setShowAllGames] = useState(false)
+  const [hideUnresolved, setHideUnresolved] = useState(true)
+  const [qaArea, setQaArea] = useState<SearchArea>("all")
+  const [radius, setRadius] = useState("100")
+  const [mapUnavailable, setMapUnavailable] = useState(false)
   const [planningSettingsOpen, setPlanningSettingsOpen] = useState(false)
   const [filters, setFilters] = useState<Filters>(props.initialFilters ?? {})
   const [policy, setPolicy] = useState<TravelPolicy>(props.initialPolicy ?? defaultPolicy)
@@ -100,16 +105,25 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
     return intersectAvailability(availability, dateWindow)
   }, [availability, dateWindow])
   const disjoint = Boolean(availability && dateWindow && !searchWindow)
-  const searchBounds = showAllGames ? null : bbox
+  const area = showAllGames ? qaArea : "map"
+  const searchBounds = area === "map" ? bbox : null
+  const radiusMiles = area === "radius" ? Number(radius) : undefined
+  const discoveryWindow = showAllGames ? dateWindow : searchWindow
   const query = useMemo<SearchInput>(() => ({
     filters,
-    availability: searchWindow,
+    availability: discoveryWindow,
     origin: origin?.point ?? null,
     bbox: searchBounds,
-  }), [filters, searchWindow, origin?.point, searchBounds])
-  const canSearch = localDatesValid && !disjoint
+    radiusMiles,
+    includeUnlocated: !hideUnresolved,
+  }), [filters, discoveryWindow, origin?.point, searchBounds, radiusMiles, hideUnresolved])
+  const datesReady = localDatesValid && (showAllGames || !disjoint)
+  const radiusReady = radiusMiles === undefined || Boolean(origin && Number.isFinite(radiusMiles) && radiusMiles > 0)
+  const areaReady = area !== "map" || bbox !== null || mapUnavailable
+  const canSearch = datesReady && radiusReady && areaReady
   const search = useDiscovery(client, query, discovery && step === "find-games" && canSearch)
   const { result } = search
+  const resultCount = result ? result.totalEvents + (resultView === "list" ? result.totalUnlocated : 0) : 0
   const routeWindow = availability ?? dateWindow
   const launchInput: PlanLaunch | null = origin && routeWindow && validWindow
     ? {
@@ -161,12 +175,16 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
   }, [client, props.selections])
 
   const updateBounds = useCallback((bounds: Bounds) => {
+    setMapUnavailable(false)
     setBbox(previous => previous?.every((value, index) => Math.abs(value - bounds[index]) < 0.000001) ? previous : bounds)
   }, [])
 
   function changeOrigin(value: Origin) {
     if (value.timeZone !== zone) setValidWindow(true)
-    if (value.point.latitude !== origin?.point.latitude || value.point.longitude !== origin?.point.longitude) setBbox(null)
+    if (value.point.latitude !== origin?.point.latitude || value.point.longitude !== origin?.point.longitude) {
+      setBbox(null)
+      if (area === "map" && !mapUnavailable) setResultView("map")
+    }
     setOrigin(value)
     setPicking(false)
   }
@@ -262,7 +280,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
               windowValid={validWindow} windowReset={windowReset} onWindow={changeWindow}
               onResetWindow={() => { setAvailability(null); setValidWindow(true); setWindowReset(value => value + 1) }}
               policy={policy} onPolicy={changes => setPolicy(current => ({ ...current, ...changes }))} />
-            {discovery && <button type="button" className="w3-primary w3-next" disabled={!canSearch}
+            {discovery && <button type="button" className="w3-primary w3-next" disabled={!datesReady}
               onClick={() => jumpToStep("find-games")}>Show games</button>}
           </section>
         </div>
@@ -274,7 +292,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
         <header className="w3-results-heading">
           <h2>Find games</h2>
           {result && canSearch && <p role="status" className="rb-count">
-            {result.totalEvents} {result.totalEvents === 1 ? "game" : "games"}
+            {resultCount} {resultCount === 1 ? "game" : "games"}
           </p>}
         </header>
         <div className="w3-result-controls">
@@ -286,17 +304,44 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
             <input type="checkbox" checked={showAllGames} onChange={event => setShowAllGames(event.target.checked)} />
             Show all games (QA)
           </label>
-          {searchBounds && resultView === "list" && <button type="button" onClick={() => setBbox(null)}>Clear map area</button>}
+          <label>
+            <input type="checkbox" checked={hideUnresolved} onChange={event => setHideUnresolved(event.target.checked)} />
+            Hide location unresolved games
+          </label>
         </div>
-        {showAllGames && <p>Browse matching games at any distance.</p>}
-        {!canSearch && <p role="alert">{disjoint
+        {showAllGames && <fieldset>
+          <legend>QA search area</legend>
+          <div className="w3-form-grid">
+            <label>Search area<select value={qaArea} onChange={event => {
+              const next = event.target.value as SearchArea
+              setQaArea(next)
+              if (next === "map" && !bbox && !mapUnavailable) setResultView("map")
+            }}>
+              <option value="all">All locations</option>
+              <option value="map">Current map area</option>
+              <option value="radius">Within distance of starting point</option>
+            </select></label>
+            {area === "radius" && <label>Maximum distance (miles, straight-line)
+              <input type="number" min="0" step="any" value={radius} onChange={event => setRadius(event.target.value)} />
+            </label>}
+          </div>
+          {area === "radius" && !origin && <button type="button" onClick={() => jumpToStep("starting-point")}>
+            Set a starting point
+          </button>}
+          {area === "radius" && origin && !radiusReady && <p role="alert">Enter a distance greater than zero.</p>}
+        </fieldset>}
+        {area === "map" && resultView === "list" && areaReady &&
+          <p className="w3-muted">{mapUnavailable ? "Map unavailable. Showing all matching locations." : "Showing games in the current map area."}</p>}
+        {area === "map" && !areaReady && resultView === "list" && <p>Open Map to set the search area.</p>}
+        {!datesReady && <p role="alert">{localDatesValid
           ? "Your exact availability falls outside the game dates."
           : "Set both game dates in Leagues & dates."}</p>}
-        {canSearch && !result && !search.error && <p role="status">Finding games…</p>}
+        {(canSearch || (datesReady && resultView === "map" && !areaReady)) && !result && !search.error && <p role="status">Finding games…</p>}
         {canSearch && search.error && <p role="alert">{search.error} <button type="button" onClick={search.refresh}>Retry</button></p>}
-        {(bbox || resultView === "map") && <div hidden={resultView !== "map" || !canSearch}>
+        {(bbox || (step === "find-games" && resultView === "map")) && <div hidden={resultView !== "map" || !datesReady}>
           <DiscoveryMap home={origin} venues={result?.mapVenues ?? emptyVenues}
-            marks={marks} onViewport={updateBounds} onVenue={id => openDetail({ kind: "venue", id })}
+            marks={marks} onViewport={updateBounds} onUnavailable={() => setMapUnavailable(true)}
+            onVenue={id => openDetail({ kind: "venue", id })}
             style={props.mapStyle} attribution={props.mapAttribution} />
         </div>}
         {canSearch && result && <div aria-busy={search.loading}>
@@ -322,8 +367,9 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
             </li>
           })}</ol>
           </div>
-          {result.totalUnlocated > 0 && <section className="w3-unlocated">
+          {!hideUnresolved && resultView === "list" && result.totalUnlocated > 0 && <section className="w3-unlocated">
             <h3>Location unresolved · {result.totalUnlocated}</h3>
+            <p>These games match the league and date filters. They have no map pin or measured distance.</p>
             <ul className="w3-plain">{result.unlocated.map(({ event }) => <li key={event.id}>
               <button type="button" className="w3-event-link"
                 onClick={() => openDetail({ kind: "event", id: event.id })}>{event.name}</button>
@@ -336,7 +382,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
               </button>
             </li>)}</ul>
           </section>}
-          {result.nextCursor && <button type="button" disabled={search.loading}
+          {resultView === "list" && result.nextCursor && <button type="button" disabled={search.loading}
             onClick={() => void search.loadMore()}>Load more</button>}
         </div>}
       </section>}

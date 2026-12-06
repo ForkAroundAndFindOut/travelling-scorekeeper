@@ -112,6 +112,8 @@ class FixtureCatalog:
         cursor_query = (self.version, cursor_filters, bbox, origin, limit, page_by)
         if len(league_ids) > 1:
             cursor_query += (league_ids,)
+        if filters.radiusMiles is not None or not filters.includeUnlocated:
+            cursor_query += (filters.radiusMiles, filters.includeUnlocated)
         cursor_key = sha256(repr(cursor_query).encode()).hexdigest()[:24]
         offset = 0
         if cursor is not None:
@@ -133,13 +135,16 @@ class FixtureCatalog:
                 continue
             venue = self.venues.get(event.venueId) if event.venueId is not None else None
             if venue is None or venue.point is None:
-                unlocated.append(self._row(event))
+                if filters.includeUnlocated:
+                    unlocated.append(self._row(event))
                 continue
             if not in_bbox(venue.point, bbox):
                 continue
             if venue.id not in venue_distances:
                 venue_distances[venue.id] = distance_meters(origin, venue.point)
             distance = venue_distances[venue.id]
+            if filters.radiusMiles is not None and (distance is None or distance > filters.radiusMiles * 1609.344):
+                continue
             located.append((distance if distance is not None else 0, event.id, self._row(event, distance)))
             venue_events.setdefault(venue.id, []).append(event.id)
 

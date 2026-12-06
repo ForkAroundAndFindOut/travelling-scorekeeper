@@ -53,6 +53,8 @@ def search_filters(
     leagueId: str | None = None,
     teamId: str | None = None,
     leagueIds: Annotated[list[str] | None, Query()] = None,
+    radiusMiles: Annotated[float | None, Query(gt=0, allow_inf_nan=False)] = None,
+    includeUnlocated: bool = True,
 ) -> SearchFilters:
     instant_shape = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)"
     for name, value in (("fromUtc", fromUtc), ("untilUtc", untilUtc)):
@@ -65,7 +67,7 @@ def search_filters(
         return SearchFilters.model_validate(dict(
             fromUtc=fromUtc, untilUtc=untilUtc, localDateFrom=localDateFrom,
             localDateThrough=localDateThrough, sportId=sportId, leagueId=leagueId, teamId=teamId,
-            leagueIds=leagueIds or (),
+            leagueIds=leagueIds or (), radiusMiles=radiusMiles, includeUnlocated=includeUnlocated,
         ))
     except ValidationError as error:
         message = str(error.errors()[0].get("ctx", {}).get("error", "Invalid discovery filters."))
@@ -106,6 +108,8 @@ def create_router(catalog: CatalogReader) -> APIRouter:
 
     def read_page(filters, position, cursor, limit, page_by):
         bbox, origin = position
+        if filters.radiusMiles is not None and origin is None:
+            raise Problem(422, "INVALID_ORIGIN", "Set a starting point to search by distance.")
         try:
             return catalog.search(filters, bbox, origin, cursor, limit, page_by)
         except InvalidCursor as error:
