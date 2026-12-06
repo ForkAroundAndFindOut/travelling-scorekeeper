@@ -100,14 +100,14 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
     return intersectAvailability(availability, dateWindow)
   }, [availability, dateWindow])
   const disjoint = Boolean(availability && dateWindow && !searchWindow)
-  const searchBounds = showAllGames && resultView === "list" ? null : bbox
+  const searchBounds = showAllGames ? null : bbox
   const query = useMemo<SearchInput>(() => ({
-    filters: showAllGames ? {} : filters,
-    availability: showAllGames ? null : searchWindow,
+    filters,
+    availability: searchWindow,
     origin: origin?.point ?? null,
     bbox: searchBounds,
-  }), [showAllGames, filters, searchWindow, origin?.point, searchBounds])
-  const canSearch = showAllGames || (localDatesValid && !disjoint)
+  }), [filters, searchWindow, origin?.point, searchBounds])
+  const canSearch = localDatesValid && !disjoint
   const search = useDiscovery(client, query, discovery && step === "find-games" && canSearch)
   const { result } = search
   const routeWindow = availability ?? dateWindow
@@ -115,7 +115,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
     ? {
         origin: { id: null, coordinateVersion: null, point: origin.point },
         originTimeZone: zone, availability: routeWindow, planningTimeZone: zone,
-        filters: showAllGames ? {} : filters,
+        filters,
         policy: {
           maxDailyDriveHours: policy.maxDailyDriveHours, minimumRestHours: policy.minimumRestHours,
           contingencyFloorSeconds: policy.contingencyMinutes * 60,
@@ -288,7 +288,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
           </label>
           {searchBounds && resultView === "list" && <button type="button" onClick={() => setBbox(null)}>Clear map area</button>}
         </div>
-        {showAllGames && <p>List shows upcoming games across the catalog. Pan the map to browse another area. Route checks still use your trip settings.</p>}
+        {showAllGames && <p>Browse matching games at any distance.</p>}
         {!canSearch && <p role="alert">{disjoint
           ? "Your exact availability falls outside the game dates."
           : "Set both game dates in Leagues & dates."}</p>}
