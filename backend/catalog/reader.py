@@ -5,6 +5,7 @@ from datetime import date
 import hashlib
 import json
 from math import asin, cos, floor, radians, sin, sqrt
+from zoneinfo import ZoneInfo
 
 from backend.ingestion.schedules.partition import instant
 from backend.ingestion.schedules.storage import encode
@@ -62,6 +63,19 @@ def _filter_times(filters):
     return first, end, local_first, local_through
 
 
+def upcoming(event, now):
+    if event.get("gameStatus") in _CANDIDATE_STATUS:
+        return False
+    if event.get("startUtc"):
+        return instant(event["startUtc"]) >= now
+    day = event.get("localDate") or event.get("sourceLocalDate")
+    if not day:
+        return False
+    zone = event.get("venueTimeZone")
+    today = now.astimezone(ZoneInfo(zone)).date() if zone else now.date()
+    return date.fromisoformat(day) >= today
+
+
 def _matches(event, filters, ranges):
     for field, key in (("sportId", "sportIds"), ("seasonId", "seasonIds")):
         if filters.get(key) and event.get(field) not in filters[key]:
@@ -80,8 +94,9 @@ def _matches(event, filters, ranges):
     first, end, local_first, local_through = ranges
     if event.get("startUtc"):
         return first is None or first <= instant(event["startUtc"]) < end
-    if event.get("localDate") and local_first is not None:
-        return local_first <= date.fromisoformat(event["localDate"]) <= local_through
+    day = event.get("localDate") or event.get("sourceLocalDate")
+    if day and local_first is not None:
+        return local_first <= date.fromisoformat(day) <= local_through
     return first is None and local_first is None
 
 
@@ -112,7 +127,7 @@ class CatalogReader:
             raise ValueError("Origin point is required")
         return self.resolve_zone(validated) if self.resolve_zone else None
 
-    def search(self, filters=None, bbox=None, origin=None, cursor=None, *, limit=50, page_by="venues"):
+    def search(self, filters=None, bbox=None, origin=None, cursor=None, *, limit=50, page_by="venues", upcoming_at=None):
         if type(limit) is not int or not 1 <= limit <= 200:
             raise ValueError("Venue page limit must be 1 through 200")
         if page_by not in {"events", "venues"}:
@@ -126,9 +141,11 @@ class CatalogReader:
         grouped = {}
         unlocated = []
         for event in sorted(events, key=lambda row: (row.get("startUtc") or row.get("localDate") or "", row["id"])):
+            if upcoming_at is not None and not upcoming(event, upcoming_at):
+                continue
             if not _matches(event, filters, ranges):
                 continue
-            if not event.get("startUtc") and not event.get("localDate"):
+            if not any(event.get(key) for key in ("startUtc", "localDate", "sourceLocalDate")):
                 continue
             venue = venues.get(event.get("venueId"))
             if not venue or not venue.get("point"):
@@ -235,13 +252,14 @@ class CatalogReader:
         with self.store.transaction() as state:
             return state.get("venue", venue_id)
 
-    def discovery_venue(self, venue_id, filters):
+    def discovery_venue(self, venue_id, filters, *, upcoming_at=None):
         ranges = _filter_times(filters)
         with self.store.transaction() as state:
             venue = state.get("venue", venue_id)
             if not venue:
                 return None
             events = [event for event in state.all("event") if event.get("venueId") == venue_id
+                      and (upcoming_at is None or upcoming(event, upcoming_at))
                       and _matches(event, filters, ranges)]
             return {"venue": venue, "events": events}
 

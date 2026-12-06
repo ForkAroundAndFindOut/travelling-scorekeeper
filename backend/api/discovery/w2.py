@@ -6,6 +6,7 @@ from .catalog import InvalidCursor
 
 def create_w2_catalog(reader, *, road_coverage, clock):
     from backend.catalog.discovery import DiscoveryCatalog
+    from backend.catalog.reader import upcoming
     from backend.catalog.wire import event_model, venue_model
 
     from .v1_projection import event_view, venue_view
@@ -20,11 +21,14 @@ def create_w2_catalog(reader, *, road_coverage, clock):
                 filters.update(fromUtc="0001-01-01T00:00:00Z", untilUtc="9999-12-31T23:59:59.999999Z")
             return filters
 
-        def _event(self, event):
+        def _event(self, event, now):
             return event_view(
                 event_model(event), attribution=event["rightsReference"],
                 unresolved_location=event.get("locationLabel"),
-            )
+            ).model_copy(update={
+                "localDate": event.get("localDate") or event.get("sourceLocalDate"),
+                "planningAvailable": upcoming(event, now),
+            })
 
         def _venue(self, venue):
             if venue is None:

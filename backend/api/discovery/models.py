@@ -84,6 +84,7 @@ class Event(BaseModel):
     status: Literal["scheduled", "in_progress", "completed", "postponed", "cancelled", "unknown"]
     neutral: bool | None = None
     conditional: bool = False
+    planningAvailable: bool = True
     revision: int
     attribution: str
 

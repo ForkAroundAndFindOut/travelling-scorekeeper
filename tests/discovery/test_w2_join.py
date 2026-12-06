@@ -58,6 +58,14 @@ def test_w2_publication_through_w3_catalog_port():
         assert all(row.event.startUtc for row in untimed_not_requested.events + untimed_not_requested.unlocated)
         with pytest.raises(InvalidCursor):
             reader.search(filters, (-80, 34, -77, 37), point, page.nextCursor, 1, "venues")
+
+        clock = "2026-12-07T00:00:00Z"
+        archived = reader.search(SearchFilters(), None, point, None, 100, "events")
+        assert (archived.totalEvents, archived.totalVenues, archived.totalUnlocated) == (0, 0, 0)
+        assert not archived.mapVenues
+        assert not reader.get_venue(overseas.id, filters).events
+        assert not reader.get_event(detail.events[0].id).event.planningAvailable
+        assert not reader.data_health().unresolvedEvents
     finally:
         store.close()
 

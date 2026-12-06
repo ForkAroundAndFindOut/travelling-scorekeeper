@@ -79,6 +79,7 @@ export type Venue = {
   attribution: string
 }
 export type Event = {
+  planningAvailable?: boolean
   id: string
   name: string
   sportId: string

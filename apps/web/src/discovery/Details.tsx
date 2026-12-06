@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { timeLabel } from "./time"
 import type {
-  AssignmentRef, Bookmark, BookmarkInput, DiscoveryClient, Event, EventRow, SearchInput, Selection, Venue, VenueDetail,
+  AssignmentRef, Bookmark, BookmarkInput, DiscoveryClient, Event, EventRow, Origin, SearchInput, Selection, Venue, VenueDetail,
 } from "./types"
 
 export type DetailTarget = { kind: "event" | "venue"; id: string }
@@ -20,6 +20,7 @@ type Props = {
   onSelection?: (event: AssignmentRef, selection: Selection) => void
   onAddToRoute?: (event: AssignmentRef, label: string, detail?: string) => void
   onRoute?: boolean
+  onStartTrip?: (origin: Origin) => void
   onWorkStatus?: (event: AssignmentRef, label: string) => void
   onParkingEstimate?: (event: AssignmentRef) => void
   selection?: Selection
@@ -98,6 +99,8 @@ export function Details(props: Props) {
   const row = data?.event
   const venue = data?.venue?.venue ?? row?.venue
   const event = row?.event
+  const planningAvailable = event?.planningAvailable !== false
+  const startingPoint = venue?.entrance ?? venue?.point
   const ref = event ? { eventId: event.id } : undefined
   const venueId = event?.venueId ?? venue?.id
   const bookmark = props.pins.find(pin => event ? pin.eventId === event.id : !pin.eventId && pin.venueId === venueId)
@@ -117,12 +120,12 @@ export function Details(props: Props) {
       {event.attribution && <p className="w3-muted">{event.attribution}</p>}
       {props.selection && <p>Selection · {props.selection}</p>}
       {ref && <div className="w3-map-actions">
-        {props.onAddToRoute && <button type="button" className="w3-primary" disabled={props.onRoute}
+        {planningAvailable && props.onAddToRoute && <button type="button" className="w3-primary" disabled={props.onRoute}
           onClick={() => props.onAddToRoute!(ref, event.name, [venue?.name, venueTime(event)].filter(Boolean).join(" · "))}>
           {props.onRoute ? "Added to route" : "Add to route"}
         </button>}
         {props.onWorkStatus && <button type="button" onClick={() => props.onWorkStatus!(ref, event.name)}>Work status</button>}
-        {props.onSelection && (["required", "preferred", "excluded", "final"] as const).map(selection =>
+        {planningAvailable && props.onSelection && (["required", "preferred", "excluded", "final"] as const).map(selection =>
           <button type="button" key={selection} aria-pressed={selection === props.selection}
             onClick={() => props.onSelection!(ref, selection)}>{selection === "final" ? "Set as final" : `Mark ${selection}`}</button>,
         )}
@@ -133,6 +136,10 @@ export function Details(props: Props) {
     {venue && <section>
       {event && <h3>{venue.name}</h3>}
       <VenueFacts venue={venue} />
+      {planningAvailable && props.onStartTrip && startingPoint && venue.timeZone &&
+        <button type="button" onClick={() => props.onStartTrip!({
+          point: startingPoint, name: venue.name, timeZone: venue.timeZone!, source: "map_pin",
+        })}>Start trip at this venue</button>}
       {event && <button type="button" onClick={() => props.open({ kind: "venue", id: venue.id })}>Venue details</button>}
       {data?.venue && <section>
         <h3>Matching events</h3>

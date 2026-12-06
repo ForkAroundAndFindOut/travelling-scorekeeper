@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 
-from .reader import InvalidCursor, _digest
+from .reader import InvalidCursor, _digest, upcoming
 from backend.ingestion.schedules.partition import instant
 
 
@@ -34,20 +34,22 @@ class DiscoveryCatalog:
             websiteUrl=venue["website"], attribution=venue["provenance"],
         )
 
-    def _event(self, event):
+    def _event(self, event, now):
         return self.models.Event(
             **{name: event[name] for name in (
                 "id", "name", "sportId", "leagueId", "seasonId", "venueId", "venueTimeZone",
-                "localDate", "startUtc", "endUtc", "timeConfidence",
+                "startUtc", "endUtc", "timeConfidence",
             )},
+            localDate=event["localDate"] or event.get("sourceLocalDate"),
             competitionIds=event.get("competitionIds", ()),
             teamIds=tuple(p["teamId"] for p in event["participants"] or [] if p.get("teamId")),
             status=event["gameStatus"], neutral=event["neutralSite"], revision=str(event["revision"]),
+            planningAvailable=upcoming(event, now),
             attribution=event["rightsReference"],
         )
 
-    def _row(self, event, venue, distance=None):
-        return self.models.DiscoveryEvent(event=self._event(event), venue=self._venue(venue), distanceMeters=distance)
+    def _row(self, event, venue, now, distance=None):
+        return self.models.DiscoveryEvent(event=self._event(event, now), venue=self._venue(venue), distanceMeters=distance)
 
     def _coverage(self, facts):
         now = instant(self.clock())
@@ -83,10 +85,11 @@ class DiscoveryCatalog:
         return rows
 
     def search(self, filters, bbox, origin, cursor, limit, page_by):
+        now = instant(self.clock())
         try:
             page = self.reader.search(
                 self._filters(filters), bbox, origin.model_dump() if origin else None, cursor,
-                limit=limit, page_by=page_by,
+                limit=limit, page_by=page_by, upcoming_at=now,
             )
         except InvalidCursor as error:
             raise self.cursor_error(str(error)) from error
@@ -103,36 +106,38 @@ class DiscoveryCatalog:
             catalogVersion=page["catalogVersion"], totalEvents=page["matchingEventCount"],
             totalVenues=page["matchingVenueCount"], totalUnlocated=page["unlocatedEventCount"],
             mapVenues=badges(page["mapGroups"]), venues=badges(page["groups"]),
-            events=[self._row(row["event"], row["venue"], row["distanceMeters"]) for row in page["events"]],
-            unlocated=[self._row(event, None) for event in page["unlocatedEvents"]],
+            events=[self._row(row["event"], row["venue"], now, row["distanceMeters"]) for row in page["events"]],
+            unlocated=[self._row(event, None, now) for event in page["unlocatedEvents"]],
             nextCursor=page["nextCursor"],
             coverage=[row for row in coverage if not league_ids or row.leagueId in league_ids],
             roadCoverage=self.road_coverage(),
         )
 
     def get_venue(self, venue_id, filters):
-        row = self.reader.discovery_venue(venue_id, self._filters(filters))
+        now = instant(self.clock())
+        row = self.reader.discovery_venue(venue_id, self._filters(filters), upcoming_at=now)
         if not row:
             return None
         return self.models.VenueDetail(venue=self._venue(row["venue"]),
-                                       events=[self._event(event) for event in row["events"]])
+                                       events=[self._event(event, now) for event in row["events"]])
 
     def get_event(self, event_id):
         row = self.reader.discovery_event(event_id)
-        return self._row(row["event"], row["venue"]) if row else None
+        return self._row(row["event"], row["venue"], instant(self.clock())) if row else None
 
     def data_health(self):
         facts = self.reader.health_facts()
         version = _digest([[(e["id"], e["revision"]) for e in facts["events"]],
                            [(v["id"], v["revision"]) for v in facts["venues"].values()]])
         unknown_dates, unresolved = [], []
+        now = instant(self.clock())
         for event in facts["events"]:
             venue = facts["venues"].get(event["venueId"])
-            row = self._row(event, venue)
-            if not (event["localDate"] or event["startUtc"]):
+            if not (event["localDate"] or event["startUtc"] or event.get("sourceLocalDate")):
+                row = self._row(event, venue, now)
                 unknown_dates.append(row)
-            if not venue or not venue["point"]:
-                unresolved.append(row)
+            elif upcoming(event, now) and (not venue or not venue["point"]):
+                unresolved.append(self._row(event, venue, now))
         return self.models.DataHealth(catalogVersion=version, coverage=self._coverage(facts),
                                       roadCoverage=self.road_coverage(), unknownDateEvents=unknown_dates,
                                       unresolvedEvents=unresolved)

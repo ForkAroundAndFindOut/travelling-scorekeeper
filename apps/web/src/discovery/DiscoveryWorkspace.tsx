@@ -288,7 +288,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
           </label>
           {searchBounds && resultView === "list" && <button type="button" onClick={() => setBbox(null)}>Clear map area</button>}
         </div>
-        {showAllGames && <p>List shows the full game catalog. Pan the map to browse another area. Route checks still use your trip settings.</p>}
+        {showAllGames && <p>List shows upcoming games across the catalog. Pan the map to browse another area. Route checks still use your trip settings.</p>}
         {!canSearch && <p role="alert">{disjoint
           ? "Your exact availability falls outside the game dates."
           : "Set both game dates in Leagues & dates."}</p>}
@@ -370,6 +370,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
       zone={zone} pins={bookmarks.pins} pinsDisabled={bookmarks.disabled} pinsError={bookmarks.error}
       togglePin={bookmarks.toggle} open={openDetail} close={closeDetail} onSelection={props.onSelection}
       onRoute={detail.kind === "event" && routeEvents.has(detail.id)}
+      onStartTrip={discovery ? value => { changeOrigin(value); closeDetail(); jumpToStep("leagues-and-dates") } : undefined}
       onAddToRoute={(ref, label, detail) => { builder.add(ref, label, detail); closeDetail() }}
       onWorkStatus={(ref, label) => { closeDetail(); props.onWorkStatus?.(ref, label) }}
       onParkingEstimate={props.onParkingEstimate && (ref => { setDetail(undefined); props.onParkingEstimate!(ref) })}
