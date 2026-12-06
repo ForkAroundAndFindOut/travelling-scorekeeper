@@ -24,6 +24,7 @@ type Options = FilterOptions & { initialOrigin: Origin | null; initialAvailabili
 type Profile = ProfileTerms & { version: number };
 const discovery = createDiscoveryClient();
 const optimizer = createOptimizationClient();
+const defaultLeagueIds = new Set(['ncaa-mbb', 'ncaa-football', 'ncaa-fbs', 'ncaa-fcs', 'nfl', 'nba', 'pga']);
 const referenceKey = (ref: AssignmentRef) => JSON.stringify([ref.eventId, ref.sessionId ?? null]);
 
 const emptyProfile: ProfileTerms = {
@@ -215,6 +216,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
       <DiscoveryWorkspace client={discovery} filterOptions={options.data!}
         initialOrigin={options.data?.initialOrigin ?? undefined}
         initialAvailability={options.data?.initialAvailability ?? undefined}
+        initialFilters={{ leagueIds: options.data?.leagues.filter(league => defaultLeagueIds.has(league.id)).map(league => league.id) }}
         mode={view === 'comparison' ? 'compare' : view === 'itinerary' ? 'my-routes' : 'discovery'}
         mapStyle={style.data}
         mapAttribution={style.data ? { title: '© OpenMapTiles · © OpenStreetMap contributors',
