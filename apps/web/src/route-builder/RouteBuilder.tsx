@@ -39,9 +39,9 @@ export function RouteBuilder({ state, launch, origin, onReview }: { state: Route
       <strong>{preview.status === 'feasible' ? 'Route fits your availability' : preview.status === 'infeasible' ? 'Scheduling conflict · all games kept' : 'Route could not be fully assessed · all games kept'}</strong>
       {preview.driveSeconds !== null && <span>{duration(preview.driveSeconds)}{preview.finishUtc && launch ? ` · finishes ${time(preview.finishUtc, launch.planningTimeZone)}` : ''}</span>}
       {preview.conflicts.map((item, index) => <p key={index}>{item.fromRef ? `${label(item.fromRef)} → ` : ''}{item.ref ? `${label(item.ref)}: ` : ''}{item.message}</p>)}
-      {!manual && preview.status === 'feasible' && !preview.optimal && <p>Feasible order found; minimum driving was not proven.</p>}
+      {preview.searchedOrder && preview.status === 'feasible' && !preview.optimal && <p>The planner found a feasible order. A shorter drive may be possible.</p>}
     </div>}
-    <p className="rb-mode">{manual ? 'Manual order · kept when games or trip settings change. Select Optimize order to change it.' : 'Automatic order · the planner looks for a feasible order with the least driving.'}</p>
+    <p className="rb-mode">{manual ? 'Manual order · select Optimize order to let the planner reorder your games.' : 'Automatic order · select Optimize order after a settings change to look for a new order.'}</p>
     {stops.length > 0 && <><p className="rb-origin"><strong>Start · {origin?.name ?? "Starting point"}</strong>{launch && ` · available from ${time(launch.availability.fromUtc, launch.planningTimeZone)}`}</p><ol className="rb-list">
       {stops.map((stop, index) => {
         const key = referenceKey(stop.ref)

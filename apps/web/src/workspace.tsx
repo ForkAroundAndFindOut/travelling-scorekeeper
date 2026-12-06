@@ -6,6 +6,7 @@ import type { AssignmentRef, Ledger, OptimizationResult, SelectionSet } from '..
 import { api, ApiError } from './api';
 import { DiscoveryWorkspace } from './discovery/DiscoveryWorkspace';
 import { createDiscoveryClient } from './discovery/client';
+import { calendarAvailability, intersectAvailability } from './discovery/time';
 import type { Availability, FilterOptions, Origin, PlanLaunch, Selection } from './discovery/types';
 import { AssignmentStatusSelect, CompensationProfileForm, ExpenseEstimateEditor, FinancePanel } from './finance';
 import { createExpenseEstimatePorts } from './finance/expenseApi';
@@ -16,6 +17,7 @@ import type { Plan, ResultSelection } from './itinerary/api';
 import type { SelectedRoute } from './map/routeOverlay';
 import { CompareRoutes } from './optimization/CompareRoutes';
 import { createOptimizationClient, type OptimizationResponse, type SubmitRequest } from './optimization/api';
+import type { BuilderStop } from './route-builder/useRouteBuilder';
 
 export type View = 'discovery' | 'itinerary' | 'comparison' | 'finance';
 type Options = FilterOptions & { initialOrigin: Origin | null; initialAvailability: Availability | null };
@@ -88,6 +90,18 @@ function selectionSet(picks: Record<string, { ref: AssignmentRef; kind: Selectio
   };
 }
 
+function planningFilters(launch: PlanLaunch): SubmitRequest['input']['filters'] {
+  const { sportId, leagueId, leagueIds, teamId, localDateFrom, localDateThrough } = launch.filters;
+  const leagues = [...new Set([...(leagueIds ?? []), ...(leagueId ? [leagueId] : [])])].sort();
+  const dates = calendarAvailability(localDateFrom, localDateThrough, launch.planningTimeZone);
+  const searchWindow = dates && intersectAvailability(launch.availability, dates);
+  return {
+    localDateFrom, localDateThrough, ...(sportId ? { sportIds: [sportId] } : {}),
+    ...(leagues.length ? { leagueIds: leagues } : {}), ...(teamId ? { teamIds: [teamId] } : {}),
+    ...searchWindow,
+  };
+}
+
 function selectedRoute(result: OptimizationResult, networkVersion: string, labels: Record<string, string>,
                        destinationPoints: Record<string, { latitude: number; longitude: number } | null>): SelectedRoute {
   return {
@@ -150,6 +164,9 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
   // Existing route geometry is re-read only when its frozen result or venue display facts change.
   [selected, job.data?.snapshot.networkVersion, resultEvents.data]);
   const selection = selectionSet(picks);
+  const discoverySelections = useMemo(() => Object.fromEntries(
+    Object.values(picks).map(item => [item.ref.eventId, item.kind]),
+  ), [picks]);
   const assignments = [...selection.required.filter(ref => referenceKey(ref) !== referenceKey(selection.finalRef ?? { eventId: '' })),
     ...selection.preferred, ...(selection.finalRef ? [selection.finalRef] : [])];
 
@@ -166,25 +183,23 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
     }
   }
 
-  function searchInput(launch: PlanLaunch): SubmitRequest['input'] {
-    const { sportId, leagueId, teamId, localDateFrom, localDateThrough } = launch.filters;
-    const filters = {
-      localDateFrom, localDateThrough, ...(sportId ? { sportIds: [sportId] } : {}),
-      ...(leagueId ? { leagueIds: [leagueId] } : {}), ...(teamId ? { teamIds: [teamId] } : {}),
-    };
-    return { ...launch, filters, searchScope: {}, profileId: 'default', orderedRefs: assignments,
-      fixedCommitments: [], selections: selection, action: 'generate' };
+  function searchInput(launch: PlanLaunch, stops: BuilderStop[]): SubmitRequest['input'] {
+    const selectedRefs = stops.map(stop => stop.ref).filter(ref => picks[referenceKey(ref)]?.kind !== 'excluded');
+    const orderedRefs = [...new Map([...selectedRefs, ...assignments].map(ref => [referenceKey(ref), ref])).values()];
+    const required = [...selection.required, ...selectedRefs.filter(ref => !picks[referenceKey(ref)])];
+    return { ...launch, filters: planningFilters(launch), searchScope: {}, profileId: 'default', orderedRefs,
+      fixedCommitments: [], selections: { ...selection, required }, action: 'generate' };
   }
 
-  function explore(launch: PlanLaunch) {
+  function explore(launch: PlanLaunch, stops: BuilderStop[]) {
     void submit({
-      input: searchInput(launch),
+      input: searchInput(launch, stops),
       objective: 'compare', requestedCount: 3, idempotencyKey: crypto.randomUUID(),
     });
   }
 
-  function rerun(launch?: PlanLaunch) {
-    if (request) void submit({ ...request, input: launch ? searchInput(launch) : request.input,
+  function rerun(launch?: PlanLaunch, stops: BuilderStop[] = []) {
+    if (request) void submit({ ...request, input: launch ? searchInput(launch, stops) : request.input,
       idempotencyKey: crypto.randomUUID() });
   }
 
@@ -204,7 +219,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
         mapStyle={style.data}
         mapAttribution={style.data ? { title: '© OpenMapTiles · © OpenStreetMap contributors',
           url: 'https://www.openstreetmap.org/copyright' } : undefined}
-        selections={Object.fromEntries(Object.values(picks).map(item => [item.ref.eventId, item.kind]))}
+        selections={discoverySelections}
         selectedRoute={overlay}
         onSelection={(ref, kind) => setPicks(prior => {
           const retained = Object.fromEntries(Object.entries(prior).filter(([, item]) => kind !== 'final' || item.kind !== 'final'));
@@ -213,9 +228,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
         onReviewBuilder={(launch, stops) => {
           const orderedRefs = stops.map(stop => stop.ref);
           setBuilderLabels(Object.fromEntries(stops.map(stop => [referenceKey(stop.ref), stop.label])));
-          const { filters: _filters, ...trip } = launch;
-          setBuilderPlan({ ...trip, orderedRefs, fixedCommitments: [],
-            selections: { required: [], preferred: [], excluded: [], finalRef: null } });
+          setBuilderPlan({ ...launch, filters: planningFilters(launch), orderedRefs, fixedCommitments: [], selections: selection });
           setAssignment(undefined);
           setSuggestion(undefined);
           setView('itinerary');
@@ -227,9 +240,10 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
             assignmentRef: ref, reason: 'A parking forecast can be included in your route estimate.' });
         }}
         onExploreRoutes={explore}
-        renderPlanning={({ launchInput, focusMap }) => {
+        renderPlanning={({ launchInput, stops, focusMap }) => {
           if (view === 'itinerary') {
-            const initialPlan: Partial<Plan> = builderPlan ?? { ...launchInput, orderedRefs: assignments, selections: selection };
+            const initialPlan: Partial<Plan> = builderPlan ?? { ...launchInput, filters: launchInput ? planningFilters(launchInput) : {},
+              orderedRefs: stops.length ? stops.map(stop => stop.ref) : assignments, selections: selection };
             return <><ItineraryWorkspace initialPlan={initialPlan} initialLabels={builderLabels} focusOnMount={Boolean(builderPlan)} suggestion={suggestion}
               onSuggestionApplied={() => setSuggestion(undefined)}
               onSearch={response => {
@@ -243,7 +257,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
           }
           if (view !== 'comparison') return null;
           const previousSearch = Boolean(request && (!launchInput ||
-            JSON.stringify(request.input) !== JSON.stringify(searchInput(launchInput))));
+            JSON.stringify(request.input) !== JSON.stringify(searchInput(launchInput, stops))));
           return <>
             {problem && <p role="alert">{problem}</p>}
             {job.error && <p role="alert">{job.error.message}</p>}
@@ -261,7 +275,7 @@ export function Workspace({ view, setView, fixture }: { view: View; setView: (vi
               }}
               onAddEstimate={(_route, line) => setExpense(editableTarget(line) ?? undefined)}
               onRetry={() => {
-                if (request && launchInput) rerun(launchInput);
+                if (request && launchInput) rerun(launchInput, stops);
                 else if (!request) setView('itinerary');
               }} onNarrowSearch={() => setView('discovery')} />
               : !problem && <p role="status">{jobId ? 'Loading the comparison…' : 'Start a route search from Discover.'}</p>}

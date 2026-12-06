@@ -37,7 +37,9 @@ export type Filters = {
   localDateFrom?: string
   localDateThrough?: string
   sportId?: string
+  /** Legacy single-league filter used by existing discovery clients. */
   leagueId?: string
+  leagueIds?: string[]
   teamId?: string
 }
 export type TravelPolicy = {

@@ -63,5 +63,6 @@ export function useDiscovery(client: DiscoveryClient, input: SearchInput, active
     }
   }
 
-  return { result, loading, error, loadMore, refresh: () => setRetry(value => value + 1) }
+  return { result: resultInput.current === input ? result : undefined, loading, error, loadMore,
+    refresh: () => setRetry(value => value + 1) }
 }

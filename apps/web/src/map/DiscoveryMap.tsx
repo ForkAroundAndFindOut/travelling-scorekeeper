@@ -70,6 +70,7 @@ export function DiscoveryMap(props: Props) {
     const resize = new ResizeObserver(() => instance.resize())
     resize.observe(host.current!)
     function reportBounds() {
+      if (!host.current?.clientWidth || !host.current?.clientHeight) return
       const bounds = instance.getBounds()
       const fullWorld = bounds.getEast() - bounds.getWest() >= 360
       latest.current.onViewport([

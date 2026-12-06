@@ -3,6 +3,8 @@
   color: #1a2822;
   background: #f8f7f1;
   color-scheme: light;
+  --sk-header-height: 4rem;
+  --sk-rail-width: 4.25rem;
 }
 
 body { margin: 0; }
@@ -21,34 +23,109 @@ button { cursor: pointer; }
 }
 .sk-skip:focus { transform: none; }
 .sk-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  row-gap: .7rem;
-  padding: .95rem clamp(1rem, 3vw, 2.5rem);
+  gap: .5rem;
+  box-sizing: border-box;
+  height: var(--sk-header-height);
+  padding: .45rem clamp(.65rem, 2vw, 1.75rem);
   color: #fbfaef;
   background: #162d26;
 }
-.sk-brand { font-weight: 720; font-size: 1.25rem; }
-.sk-mode { font-size: .86rem; color: #eddfb7; }
-.sk-nav {
+.sk-brand-group { margin-inline-end: auto; min-width: 0; }
+.sk-brand { font-weight: 720; font-size: clamp(.95rem, 2.2vw, 1.25rem); line-height: 1.1; }
+.sk-mode { display: block; font-size: .75rem; color: #eddfb7; }
+.sk-menu-button, .sk-nav button {
   display: flex;
-  flex-wrap: wrap;
-  gap: .2rem 1rem;
-  padding: 0 clamp(1rem, 3vw, 2.5rem);
-  border-bottom: 1px solid #d8dad1;
-  background: #fffefa;
-}
-.sk-nav button {
-  background: none;
-  border: 0;
-  border-bottom: 3px solid transparent;
+  gap: .6rem;
+  align-items: center;
   min-height: 44px;
-  padding: .6rem .2rem;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: .42rem;
+  background: transparent;
+  color: inherit;
+  padding: .45rem .65rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.sk-menu-button { border-color: #829589; color: #fbfaef; }
+.sk-menu-icon {
+  flex: 0 0 1.15rem;
+  width: 1.15rem;
+  height: .75rem;
+  border-block: 2px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  box-sizing: border-box;
+}
+.sk-nav {
+  position: absolute;
+  inset: 100% .65rem auto auto;
+  display: none;
+  gap: .2rem;
+  width: min(15rem, calc(100vw - 1.3rem));
+  box-sizing: border-box;
+  padding: .4rem;
+  border: 1px solid #d8dad1;
+  border-radius: .5rem;
+  box-shadow: 0 .6rem 1.6rem #18382926;
+  background: #fffefa;
   color: #23382c;
 }
-.sk-nav button[aria-current="page"] { border-color: #225642; font-weight: 700; }
+.sk-menu[data-expanded="true"] .sk-nav { display: grid; }
+.sk-nav button:hover { background: #f0f4ed; }
+.sk-nav button[aria-current="page"] { background: #e4f0e7; border-color: #aec9b4; color: #174d40; }
+.sk-nav-icon {
+  position: relative;
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  box-sizing: border-box;
+}
+.sk-nav-icon::before, .sk-nav-icon::after { content: ""; position: absolute; box-sizing: border-box; }
+.sk-nav-icon--discovery::before { inset: 1px 5px 5px 1px; border: 2px solid; border-radius: 50%; }
+.sk-nav-icon--discovery::after { width: 8px; height: 2px; right: 0; bottom: 4px; background: currentColor; transform: rotate(45deg); }
+.sk-nav-icon--itinerary::before { inset: 1px 3px; border: 2px solid; border-radius: 2px; }
+.sk-nav-icon--itinerary::after { inset: 7px 6px; height: 6px; border-block: 1px solid; }
+.sk-nav-icon--comparison::before { inset: 3px 11px 2px 2px; border: 2px solid; border-radius: 2px; }
+.sk-nav-icon--comparison::after { inset: 6px 2px 2px 11px; border: 2px solid; border-radius: 2px; }
+.sk-nav-icon--finance::before { inset: 1px 2px; border: 2px solid; border-radius: 50%; }
+.sk-nav-icon--finance::after { content: "$"; font: 700 .73rem/1 system-ui; inset: 4px 0 auto; text-align: center; }
+
+@media (min-width: 60rem) {
+  .sk-main { margin-inline-start: var(--sk-rail-width); }
+  .sk-menu {
+    position: fixed;
+    inset: var(--sk-header-height) auto 0 0;
+    width: var(--sk-rail-width);
+    box-sizing: border-box;
+    padding: .55rem;
+    background: #fffefa;
+    border-right: 1px solid #d8dad1;
+    color: #23382c;
+  }
+  .sk-menu[data-expanded="true"] { width: 14rem; box-shadow: .55rem 0 1.3rem #1838291f; }
+  .sk-menu .sk-menu-button { color: inherit; border-color: #d8dad1; width: 100%; }
+  .sk-menu .sk-nav {
+    position: static;
+    display: grid;
+    width: auto;
+    padding: .45rem 0 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .sk-menu[data-expanded="false"] .sk-menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .sk-menu[data-expanded="false"] :is(.sk-menu-button, .sk-nav button) { justify-content: center; padding-inline: .35rem; }
+}
 .sk-account {
   max-width: 32rem;
   margin: 3rem auto;

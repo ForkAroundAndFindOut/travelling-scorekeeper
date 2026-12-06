@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { jumpToStep, openSection, openWorkspaceView } from './navigation';
 
 test('real cohort discovery, route comparison, and saved itinerary reflow', async ({ page }, info) => {
   const tokenPath = process.env.SCOREKEEPER_M4_SESSION_FILE;
@@ -13,21 +14,25 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   await credential.fill(token);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Build your route', exact: true })).toBeVisible();
-  await page.getByText('Map and saved locations', { exact: true }).click();
+  await page.getByRole('button', { name: 'Drop a map pin', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Discovery map' })).toBeVisible();
   if (process.env.SCOREKEEPER_M4_REQUIRE_ONLINE_BASEMAP === '1') {
     await expect(page.getByRole('link', { name: /OpenStreetMap contributors/ })).toBeVisible({ timeout: 15_000 });
   }
-  await page.getByText(/^Starting point ·/).click();
+  await page.getByRole('button', { name: 'Cancel map pin', exact: true }).click();
+  await openSection(page, /^Saved origins$/);
   await page.getByRole('button', { name: 'Use M4 Raleigh origin' }).first().click();
   await expect(page.getByText('Saved pins · 2', { exact: true })).toBeVisible();
-  await page.getByText(/^Trip settings ·/).click();
+  await jumpToStep(page, 'Leagues & dates');
+  await openSection(page, /^Trip settings$/);
   await page.getByLabel('Earliest departure', { exact: true }).fill('2026-12-04T08:00');
   await page.getByLabel('Latest completion', { exact: true }).fill('2026-12-06T22:00');
-  await page.getByText(/^Filter games/).click();
+  await openSection(page, /^More filters$/);
   await page.getByRole('combobox', { name: 'Sport', exact: true }).selectOption('basketball');
-  await page.getByRole('combobox', { name: 'League', exact: true }).selectOption('ncaa-mbb');
+  const basketball = page.getByRole('checkbox', { name: "NCAA Division I men's basketball", exact: true });
+  await basketball.check();
   await page.getByRole('combobox', { name: 'Team', exact: true }).selectOption(proof.checks.P4.teamId);
+  await jumpToStep(page, 'Find games');
   const area = page.getByRole('region', { name: 'Events in this area' });
   await expect(area.getByRole('button', { name: /Harvard.*Duke/ }).first()).toBeVisible();
   await area.getByRole('button', { name: /Harvard.*Duke/ }).first().click();
@@ -36,11 +41,15 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   if (proof.checks.P13) await details.getByRole('button', { name: 'Mark required', exact: true }).click();
   await page.screenshot({ path: info.outputPath('real-discovery.png'), fullPage: true });
   await details.getByRole('button', { name: 'Close details', exact: true }).click();
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
-  await expect(page.getByText(/^Starting point · M4 Raleigh origin$/)).toBeVisible();
+  await jumpToStep(page, 'Starting point');
+  await expect(page.getByLabel('Active starting point', { exact: true })).toContainText('M4 Raleigh origin');
   if (info.project.name === 'desktop') {
     await page.evaluate(() => { document.body.style.zoom = '2'; });
     const nav = page.getByRole('navigation', { name: 'Workspace' });
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    if (await menu.getAttribute('aria-expanded') === 'false') await menu.click();
     await nav.getByRole('button', { name: 'Discover', exact: true }).focus();
     await page.keyboard.press('Tab');
     await expect(nav.getByRole('button', { name: 'My routes', exact: true })).toBeFocused();
@@ -51,12 +60,16 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
     await page.evaluate(() => { document.body.style.zoom = ''; });
   }
   if (!proof.checks.P13) return;
+  await jumpToStep(page, 'Leagues & dates');
+  await openSection(page, /^More filters$/);
   await page.getByRole('combobox', { name: 'Team', exact: true }).selectOption('');
-  await page.getByRole('combobox', { name: 'League', exact: true }).selectOption('');
+  await basketball.uncheck();
   await page.getByRole('combobox', { name: 'Sport', exact: true }).selectOption('football');
+  await jumpToStep(page, 'Find games');
   const arlington = area.getByRole('button', { name: /Texas Tech.*Utah/ }).first();
   let longitudeSpan = 0;
   for (let zoom = 0; zoom < 8 && !await arlington.isVisible(); zoom++) {
+    await page.getByRole('button', { name: 'Map', exact: true }).click();
     const widerViewport = page.waitForResponse(response => {
       const url = new URL(response.url());
       const bbox = url.searchParams.get('bbox');
@@ -70,13 +83,20 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
     });
     await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
     await widerViewport;
+    await page.getByRole('button', { name: 'List', exact: true }).click();
+    await expect(area.locator('[aria-busy="false"]')).toBeVisible();
   }
   await arlington.click();
   await expect(details.getByText(/AT&T Stadium/).first()).toBeVisible();
   expect(proof.checks.P5.outsideRoadStatus).toBe('out_of_coverage');
   await page.screenshot({ path: info.outputPath('real-discovery-arlington.png'), fullPage: true });
   await details.getByRole('button', { name: 'Close details', exact: true }).click();
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.getByRole('button', { name: 'Back to origin', exact: true }).click();
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear map area', exact: true }).click();
+  await jumpToStep(page, 'Leagues & dates');
+  await openSection(page, /^More filters$/);
   await page.getByRole('combobox', { name: 'Sport', exact: true }).selectOption('');
   const completed = page.waitForResponse(async response =>
     response.url().includes('/api/optimization/jobs/') && response.ok() &&
@@ -102,6 +122,8 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
     await page.screenshot({ path: info.outputPath('real-comparison-200-percent.png'), fullPage: true });
     await page.evaluate(() => { document.body.style.zoom = ''; });
   }
+  await page.getByRole('button', { name: 'Search settings', exact: true }).click();
+  await openSection(page, /^Trip settings$/);
   const latest = page.getByLabel('Latest completion', { exact: true });
   const previousSearch = page.getByText(/^Previous search\. Trip settings/);
   await latest.fill('2026-12-04T22:00');
@@ -160,7 +182,7 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   expect((await refreshedDownload).suggestedFilename()).toBe(`itinerary-r${adopted.version}.html`);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'My routes' }).click();
+  await openWorkspaceView(page, 'My routes');
   const library = page.getByRole('complementary', { name: 'My routes' });
   const retained = library.getByRole('button', { name: /M4 updated evaluation route/ }).first();
   const more = library.getByRole('button', { name: 'More routes', exact: true });
@@ -190,7 +212,7 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   await page.keyboard.press('Escape');
   await expect(review).not.toBeVisible();
   await expect(reviewTrigger).toBeFocused();
-  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Compare' }).click();
+  await openWorkspaceView(page, 'Compare');
   await latest.fill('2026-12-04T22:00');
   await expect(previousSearch).toBeVisible();
   const regenerated = page.waitForResponse(response => response.request().method() === 'POST' &&
@@ -199,8 +221,12 @@ test('real cohort discovery, route comparison, and saved itinerary reflow', asyn
   expect((await regenerated).request().postDataJSON().input.availability.untilUtc).toBe('2026-12-05T03:00:00.000Z');
   await expect(previousSearch).toHaveCount(0);
 
-  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Discover', exact: true }).click();
+  await openWorkspaceView(page, 'Discover');
+  await jumpToStep(page, 'Leagues & dates');
+  await openSection(page, /^Trip settings$/);
   await latest.fill('2026-12-06T22:00');
+  await jumpToStep(page, 'Find games');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
   const manualProof = await page.request.get(`/api/itineraries/${proof.checks.P9.draftId}`);
   expect(manualProof.ok()).toBeTruthy();
   const expectedFinalId = (await manualProof.json()).plan.selections.finalRef.eventId;

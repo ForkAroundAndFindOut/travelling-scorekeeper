@@ -47,6 +47,31 @@ export function validAvailability(from: string | undefined, until: string | unde
   return from && until && Date.parse(from) < Date.parse(until) ? { fromUtc: from, untilUtc: until } : null
 }
 
+export function intersectAvailability(left: Availability, right: Availability): Availability | null {
+  const start = Date.parse(left.fromUtc) > Date.parse(right.fromUtc) ? left.fromUtc : right.fromUtc
+  const end = Date.parse(left.untilUtc) < Date.parse(right.untilUtc) ? left.untilUtc : right.untilUtc
+  return validAvailability(start, end)
+}
+
+export function calendarAvailability(first: string | undefined, through: string | undefined, zone: string): Availability | null {
+  if (!first || !through || first > through) return null
+  const last = Date.parse(through + "T00:00:00Z")
+  if (!Number.isFinite(last)) return null
+  const after = new Date(last + 86_400_000).toISOString().slice(0, 10)
+  const midnight = (date: string) => {
+    const exact = matchingInstants(date + "T00:00", zone)[0]
+    if (exact) return exact
+    // Some zones advance their clocks at midnight. Start at the first valid local minute.
+    for (let minutes = 1; minutes < 1440; minutes++) {
+      const hour = String(Math.floor(minutes / 60)).padStart(2, "0")
+      const minute = String(minutes % 60).padStart(2, "0")
+      const instant = matchingInstants(`${date}T${hour}:${minute}`, zone)[0]
+      if (instant) return instant
+    }
+  }
+  return validAvailability(midnight(first), midnight(after))
+}
+
 export function timeLabel(iso: string, zone: string): string {
   return new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium", timeStyle: "short", timeZone: zone,

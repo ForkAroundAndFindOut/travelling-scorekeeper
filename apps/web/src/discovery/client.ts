@@ -18,7 +18,9 @@ export function createDiscoveryClient(prefix = apiBase, transport: typeof fetch 
   function query(input: SearchInput) {
     const result = new URLSearchParams()
     for (const [key, value] of Object.entries({ ...input.filters, ...input.availability })) {
-      if (value) result.set(key, value)
+      if (Array.isArray(value)) {
+        for (const id of value) result.append(key, id)
+      } else if (value) result.set(key, value)
     }
     return result
   }

@@ -25,6 +25,8 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
   const [feedback, setFeedback] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [coordinatesOpen, setCoordinatesOpen] = useState(false)
   const lookup = useRef<AbortController | null>(null)
   const zoneRequest = useRef<AbortController | null>(null)
   const locationRequest = useRef(0)
@@ -51,33 +53,51 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
     setError((failure as Error).message)
   }
 
-  function loadPoint(point: Point, kind: Origin["source"]) {
-    const controller = new AbortController()
+  function cancelLocation() {
+    locationRequest.current++
     zoneRequest.current?.abort()
+    setLocating(false)
+  }
+
+  function loadPoint(point: Point, kind: "map_pin" | "device") {
+    cancelLocation()
+    const controller = new AbortController()
     zoneRequest.current = controller
+    const deviceZone = kind === "device" ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" : ""
+    const deviceOrigin: Origin = { name: "My location", point, source: kind, timeZone: deviceZone }
+    setName("")
     setLat(String(point.latitude))
     setLon(String(point.longitude))
-    setZone("")
+    setZone(deviceZone)
     setZones([])
     setSource(kind)
     setCanSave(true)
     setError("")
-    setFeedback("Checking time zone…")
-    client.resolveZones(point, controller.signal).then(choices => {
+    if (kind === "device") onChange(deviceOrigin)
+    else setCoordinatesOpen(true)
+    setFeedback("Checking the starting point’s time zone…")
+    function applyZones(choices: string[]) {
       if (controller.signal.aborted) return
       setZones(choices)
-      if (choices.length === 1) setZone(choices[0])
-      setFeedback(choices.length === 0 ? "Enter the IANA time zone for this point." : "")
-    }, failure => {
-      if (!controller.signal.aborted) {
-        setFeedback("Enter the IANA time zone for this point.")
-        reportError(failure)
+      if (choices.length === 1) {
+        setZone(choices[0])
+        if (kind === "device" && choices[0] !== deviceZone) onChange({ ...deviceOrigin, timeZone: choices[0] })
+        setFeedback(kind === "device" ? "Your location is the active starting point." : "")
+      } else if (kind === "device") {
+        setCoordinatesOpen(true)
+        if (choices.length && !choices.includes(deviceZone)) setZone("")
+        setFeedback(choices.length
+          ? "Confirm the time zone for your location."
+          : `Using your device time zone (${deviceZone}). You can change it below.`)
+      } else {
+        setFeedback(choices.length ? "Choose the time zone for this point." : "Enter the IANA time zone for this point.")
       }
-    })
+    }
+    void client.resolveZones(point, controller.signal).then(applyZones, () => applyZones([]))
   }
 
   function editCoordinates(set: (value: string) => void, value: string) {
-    zoneRequest.current?.abort()
+    cancelLocation()
     set(value)
     setZone("")
     setZones([])
@@ -103,16 +123,24 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
 
   function useDeviceLocation() {
     if (!navigator.geolocation) {
-      setError("Device location is unavailable. Search or enter coordinates.")
+      setError("Location is unavailable. Search for a city or address, drop a pin, enter coordinates, or choose a saved origin.")
       return
     }
+    cancelLocation()
+    setError("")
+    setFeedback("")
+    setLocating(true)
     const request = ++locationRequest.current
     navigator.geolocation.getCurrentPosition(position => {
       if (locationRequest.current === request) {
         loadPoint({ latitude: position.coords.latitude, longitude: position.coords.longitude }, "device")
       }
-    }, () => {
-      if (locationRequest.current === request) setError("Device location is unavailable. Search or enter coordinates.")
+    }, failure => {
+      if (locationRequest.current !== request) return
+      setLocating(false)
+      setError(failure.code === 1
+        ? "Location permission was denied. Try a saved origin, city or address, map pin, or coordinates."
+        : "Location is unavailable. Try a saved origin, city or address, map pin, or coordinates.")
     }, { timeout: 7000, maximumAge: 0 })
   }
 
@@ -130,7 +158,9 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
       setError("Enter a valid IANA time zone, for example America/New_York.")
       return
     }
-    onChange({ name: name.trim() || "Selected origin", point: { latitude, longitude }, source, timeZone: zone.trim() })
+    cancelLocation()
+    onChange({ name: name.trim() || (source === "device" ? "My location" : "Selected origin"),
+      point: { latitude, longitude }, source, timeZone: zone.trim() })
     setError("")
     setFeedback("Origin updated.")
   }
@@ -167,12 +197,36 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
     }
   }
 
-  return <details className="w3-control-panel">
-    <summary>Starting point · {value?.name ?? "Choose an origin"}</summary>
-    {value && <p>{value.timeZone} · {value.point.latitude.toFixed(4)}, {value.point.longitude.toFixed(4)}</p>}
-    {saved.length > 0 && <ul className="w3-plain">
+  return <>
+    <div className="w3-origin-actions">
+      <button className="w3-primary" type="button" disabled={locating}
+        onClick={useDeviceLocation}>{locating ? "Finding your location…" : "Use my location"}</button>
+      {canPick && <button type="button" aria-pressed={picking}
+        onClick={() => { cancelLocation(); onPick() }}>{picking ? "Cancel map pin" : "Drop a map pin"}</button>}
+    </div>
+    {feedback && <p role="status">{feedback}</p>}
+    {error && <p role="alert">{error}</p>}
+    {value && <section className="w3-active-origin" aria-label="Active starting point">
+      <strong>{value.name}</strong>
+      <p>{value.timeZone} · {value.point.latitude.toFixed(4)}, {value.point.longitude.toFixed(4)}</p>
+    </section>}
+    {saved.length > 0 && <details className="w3-control-panel">
+      <summary>Saved origins</summary>
+      <ul className="w3-plain">
       {saved.map(origin => <li key={origin.id}>
-        <button type="button" onClick={() => { setName(origin.name); setCanSave(true); onChange(origin) }}>
+        <button type="button" onClick={() => {
+          cancelLocation()
+          setName(origin.name)
+          setLat(String(origin.point.latitude))
+          setLon(String(origin.point.longitude))
+          setZone(origin.timeZone)
+          setZones([])
+          setSource(origin.source)
+          setCanSave(true)
+          setFeedback("")
+          setError("")
+          onChange(origin)
+        }}>
           Use {origin.name}
         </button>{" "}
         <button type="button" disabled={busy} onClick={() => void remove(origin.id)}
@@ -180,7 +234,8 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
         {origin.attribution && <small> · {origin.attributionUrl
           ? <a href={origin.attributionUrl}>{origin.attribution}</a> : origin.attribution}</small>}
       </li>)}
-    </ul>}
+      </ul>
+    </details>}
     <form className="w3-form-grid" onSubmit={search}>
       <label>City or address<input value={query} maxLength={180} minLength={2} required
         onChange={event => setQuery(event.target.value)} /></label>
@@ -191,38 +246,40 @@ export function OriginPicker({ client, value, onChange, mapPoint, picking, canPi
         result.candidates.length === 0 ? <p>No matching cities or addresses.</p> :
         <ul className="w3-plain">{result.candidates.map((candidate, index) =>
           <li key={index}><button type="button" onClick={() => {
-            zoneRequest.current?.abort()
+            cancelLocation()
             setName(candidate.label); setLat(String(candidate.point.latitude)); setLon(String(candidate.point.longitude))
             setZones(candidate.timeZones); setZone(candidate.timeZones.length === 1 ? candidate.timeZones[0] : "")
-            setSource("geocoded"); setCanSave(result.canSave); setFeedback("")
+            setSource("geocoded"); setCanSave(result.canSave); setFeedback(""); setError("")
+            setCoordinatesOpen(true)
           }}>{candidate.label} · {candidate.locality ?? "Locality unknown"}</button></li>,
         )}</ul>}
       {result.attribution && (result.attributionUrl ? <a href={result.attributionUrl}>{result.attribution}</a> : result.attribution)}
     </div>}
-    <div className="w3-map-actions">
-      <button type="button" onClick={useDeviceLocation}>Use device location</button>
-      {canPick && <button type="button" aria-pressed={picking} onClick={onPick}>Drop a map pin</button>}
-    </div>
-    <form className="w3-form-grid" onSubmit={usePoint}>
+    <details className="w3-control-panel" open={coordinatesOpen}
+      onToggle={event => setCoordinatesOpen(event.currentTarget.open)}>
+      <summary>Coordinates and time zone</summary>
+      <form className="w3-form-grid" onSubmit={usePoint}>
       <label>Latitude<input type="number" min="-90" max="90" step="any" required value={lat}
         onChange={event => editCoordinates(setLat, event.target.value)} /></label>
       <label>Longitude<input type="number" min="-180" max="180" step="any" required value={lon}
         onChange={event => editCoordinates(setLon, event.target.value)} /></label>
       <label>IANA time zone{zones.length > 1
-        ? <select required value={zone} onChange={event => setZone(event.target.value)}>
+        ? <select required value={zone} onChange={event => { cancelLocation(); setZone(event.target.value) }}>
           <option value="">Choose time zone</option>
           {zones.map(option => <option key={option}>{option}</option>)}
         </select>
         : <input required placeholder="America/New_York" value={zone}
-          onChange={event => setZone(event.target.value)} />}</label>
+          onChange={event => { cancelLocation(); setZone(event.target.value) }} />}</label>
       <button type="submit">Use this point</button>
-    </form>
+      </form>
+    </details>
+    {value && <details className="w3-control-panel">
+      <summary>Save this starting point</summary>
     <div className="w3-form-grid">
       <label>Saved origin name<input value={name} maxLength={120} onChange={event => setName(event.target.value)} /></label>
       <button type="button" disabled={!value || !name.trim() || busy || !canSave}
         onClick={() => void save()}>Save location</button>
     </div>
-    {feedback && <p role="status">{feedback}</p>}
-    {error && <p role="alert">{error}</p>}
-  </details>
+    </details>}
+  </>
 }

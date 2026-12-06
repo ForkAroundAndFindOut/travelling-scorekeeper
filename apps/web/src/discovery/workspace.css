@@ -9,6 +9,7 @@
   font: 1rem/1.45 system-ui, sans-serif;
 }
 .w3-workspace *, .w3-workspace *::before, .w3-workspace *::after { box-sizing: border-box; }
+.w3-workspace [hidden] { display: none; }
 .w3-workspace p { margin: .35rem 0; overflow-wrap: anywhere; }
 .w3-workspace h1, .w3-workspace h2, .w3-workspace h3 { margin: 0 0 .3rem; line-height: 1.2; }
 .w3-workspace h1 { font-size: clamp(1.6rem, 4vw, 2.35rem); }
@@ -65,7 +66,6 @@
   min-width: 0;
 }
 .w3-control-panel[open] > summary { margin-bottom: .55rem; }
-.w3-filters { background: #fff; padding: .25rem .75rem; }
 .w3-map-canvas { height: clamp(17rem, 51vh, 32rem); margin-top: .55rem; border-radius: .35rem; background: #dce9eb; }
 .w3-map-footer { font-size: .88rem; padding: .3rem 0; color: #405b5f; }
 .w3-workspace .w3-map-venue, .w3-workspace .w3-cluster,
@@ -123,29 +123,92 @@
   color: #173a35;
 }
 .w3-workspace--builder .w3-workspace-header { border-bottom: 0; padding-bottom: 0; }
-.w3-workspace--builder .w3-workspace-header p,
-.w3-results-heading p:not(.rb-count), .w3-game-time, .w3-game-facts { color: #506a62; }
+.w3-game-time, .w3-game-facts { color: #506a62; }
 .w3-workspace--builder .w3-primary { background: #174d40; border-color: #174d40; }
 .w3-discovery-layout { gap: 18px; }
-.w3-events { border-color: #d8e5dc; border-radius: 12px; padding: clamp(16px, 2vw, 20px); }
+.w3-discovery-layout[data-step="current-route"] .w3-route-side { grid-column: 1 / -1; width: min(100%, 52rem); }
+.w3-guided, .w3-step-panel, .w3-workspace-resources { display: grid; align-items: start; min-width: 0; gap: .75rem; }
+.w3-step-panel, .w3-events {
+  border: 1px solid #d8e5dc;
+  border-radius: 12px;
+  padding: clamp(16px, 2vw, 20px);
+  background: #fff;
+}
+.w3-workspace :is(#starting-point, #leagues-and-dates, #find-games, #current-route) {
+  scroll-margin-top: calc(var(--sk-header-height, 0px) + 4rem);
+}
+.w3-workspace .w3-next { justify-self: start; min-height: 44px; margin-top: .25rem; font-weight: 650; }
+.w3-origin-actions, .w3-result-controls, .w3-view-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.w3-origin-actions button, .w3-result-controls button { min-height: 44px; }
+.w3-origin-actions .w3-primary { min-height: 48px; font-weight: 700; }
+.w3-active-origin {
+  padding: .65rem .85rem;
+  border: 1px solid #cddfd3;
+  border-radius: .45rem;
+  background: #edf5ee;
+}
+.w3-active-origin p { color: #35544a; }
+.w3-leagues { padding: .35rem .65rem .65rem; }
+.w3-league-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .25rem; }
+.w3-workspace .w3-league-options label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  border: 1px solid #dbe6dd;
+  border-radius: .35rem;
+}
+.w3-league-options label:has(:checked) { background: #edf5ee; border-color: #a8c7b2; }
+.w3-league-options input { accent-color: #174d40; }
+.w3-leagues button { margin-top: .45rem; }
+.w3-travel-rules { margin-top: .65rem; }
 .w3-results-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .w3-results-heading .rb-count { margin: 0; }
-.w3-filter-panel { margin: .75rem 0; background: #f3f7f3; }
+.w3-result-controls { justify-content: space-between; margin: .6rem 0; }
 .w3-game-row { display: grid; gap: .45rem; align-items: center; }
 .w3-game-time { font-size: .8rem; }
 .w3-game-facts { min-width: 0; font-size: .875rem; }
 .w3-game-facts h3 button { padding-left: 0; transition: color 120ms; }
 .w3-game-facts h3 button:hover { color: #174d40; }
 .w3-workspace .w3-add-game { min-height: 44px; justify-self: start; white-space: nowrap; font-weight: 650; }
-@container (min-width: 60rem) {
-  .w3-workspace--builder .w3-setup { grid-template-columns: 1fr .7fr 1.6fr; }
-  .w3-discovery-layout { grid-template-columns: minmax(0, 1fr) minmax(410px, .85fr); }
+@container (min-width: 51rem) {
+  .w3-discovery-layout { grid-template-columns: minmax(0, 1fr) minmax(17rem, .6fr); }
+  .w3-planning-layout .w3-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 67rem) {
   .w3-game-row { grid-template-columns: minmax(110px, .32fr) minmax(0, 1fr) auto; gap: .85rem; }
   .w3-game-time { max-width: 11rem; }
 }
 .w3-workspace .w3-event-link { font-size:1rem }
 .w3-workspace .w3-rows > li { padding:1rem 0 }
-.w3-workspace .w3-filters { border-radius:.6rem; border:1px solid #d8e5dc }
-.w3-section-nav { display:none; gap:.5rem }
-.w3-section-nav a { display:inline-flex; align-items:center; min-height:44px; padding:.5rem .8rem; border:1px solid #a8bfb1; border-radius:.5rem; background:#fff; font-weight:650; text-decoration:none }
-@media(max-width:700px) { .w3-section-nav { display:flex } }
+.w3-section-nav {
+  position: sticky;
+  top: var(--sk-header-height, 0px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .25rem;
+  padding: .3rem;
+  border: 1px solid #d3e2d6;
+  border-radius: .55rem;
+  background: #edf5ee;
+}
+.w3-workspace .w3-section-nav button {
+  min-height: 44px;
+  padding: .25rem .35rem;
+  border-color: transparent;
+  background: transparent;
+  color: #23463c;
+  font-size: clamp(.74rem, 2.1vw, .9rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.w3-workspace .w3-section-nav button:hover { background: #dfece2; }
+.w3-workspace .w3-section-nav button[aria-current="step"] { background: #174d40; color: #fff; }
+@media (max-width: 59.999rem) {
+  .w3-discovery-layout:not([data-step="current-route"]) .w3-route-side { display: none; }
+}
+@media (max-width: 33rem) {
+  .w3-origin-actions .w3-primary { width: 100%; }
+}

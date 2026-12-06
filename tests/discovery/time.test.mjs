@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { displayLocalMinute, matchingInstants, offsetLabel, validAvailability } from "../../apps/web/src/discovery/time.ts"
+import { calendarAvailability, displayLocalMinute, intersectAvailability, matchingInstants, offsetLabel, validAvailability } from "../../apps/web/src/discovery/time.ts"
 import { routeOverlayFromW4, verifiedGeometry } from "../../apps/web/src/map/routeOverlay.ts"
 
 test("reject nonexistent, invalid and incomplete local dates", () => {
@@ -21,6 +21,16 @@ test("repeat hour has two explicit offsets in chronological order", () => {
 test("half-hour DST transitions also disambiguate", () => {
   assert.deepEqual(matchingInstants("2026-04-05T01:45", "Australia/Lord_Howe"),
     ["2026-04-04T14:45:00.000Z", "2026-04-04T15:15:00.000Z"])
+})
+
+test("inclusive game dates use local days and intersect exact availability", () => {
+  const fall = calendarAvailability("2026-11-01", "2026-11-01", "America/New_York")
+  assert.deepEqual(fall, { fromUtc: "2026-11-01T04:00:00.000Z", untilUtc: "2026-11-02T05:00:00.000Z" })
+  const exact = { fromUtc: "2026-11-01T14:00:00Z", untilUtc: "2026-11-02T12:00:00Z" }
+  assert.deepEqual(intersectAvailability(fall, exact), { fromUtc: exact.fromUtc, untilUtc: fall.untilUtc })
+  const spring = calendarAvailability("2026-03-08", "2026-03-08", "America/New_York")
+  assert.deepEqual(spring, { fromUtc: "2026-03-08T05:00:00.000Z", untilUtc: "2026-03-09T04:00:00.000Z" })
+  assert.equal(intersectAvailability(spring, exact), null)
 })
 
 test("route geometry displays only matching road versions", () => {
