@@ -123,7 +123,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
   const canSearch = datesReady && radiusReady && areaReady
   const search = useDiscovery(client, query, discovery && step === "find-games" && canSearch)
   const { result } = search
-  const resultCount = result ? result.totalEvents + (resultView === "list" ? result.totalUnlocated : 0) : 0
+  const resultCount = result ? result.totalEvents + result.totalUnlocated : 0
   const routeWindow = availability ?? dateWindow
   const launchInput: PlanLaunch | null = origin && routeWindow && validWindow
     ? {
@@ -345,7 +345,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
             style={props.mapStyle} attribution={props.mapAttribution} />
         </div>}
         {canSearch && result && <div aria-busy={search.loading}>
-          <div hidden={resultView !== "list"}>
+          <section aria-label="Game list">
           {result.events.length === 0 && !search.loading && <p>No located events match this view.</p>}
           <ol className="w3-rows">{result.events.map(({ event, venue, distanceMeters }) => {
             const ref = { eventId: event.id }
@@ -366,8 +366,8 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
               </button>
             </li>
           })}</ol>
-          </div>
-          {!hideUnresolved && resultView === "list" && result.totalUnlocated > 0 && <section className="w3-unlocated">
+          </section>
+          {!hideUnresolved && result.totalUnlocated > 0 && <section className="w3-unlocated">
             <h3>Location unresolved · {result.totalUnlocated}</h3>
             <p>These games match the league and date filters. They have no map pin or measured distance.</p>
             <ul className="w3-plain">{result.unlocated.map(({ event }) => <li key={event.id}>
@@ -382,7 +382,7 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
               </button>
             </li>)}</ul>
           </section>}
-          {resultView === "list" && result.nextCursor && <button type="button" disabled={search.loading}
+          {result.nextCursor && <button type="button" disabled={search.loading}
             onClick={() => void search.loadMore()}>Load more</button>}
         </div>}
       </section>}
