@@ -18,6 +18,9 @@ type Props = {
   style?: StyleSpecification
   attribution?: { title: string; url: string }
   regionRef?: Ref<HTMLElement>
+  fitRouteOnLoad?: boolean
+  groupRouteStops?: boolean
+  ariaLabel?: string
 }
 
 const defaultCenter: [number, number] = [-78.67, 35.84]
@@ -92,6 +95,26 @@ export function DiscoveryMap(props: Props) {
         paint: { "line-color": "#fff", "line-width": 8 }, layout: { "line-cap": "round" } })
       instance.addLayer({ id: "w3-route-line", source: "w3-route", type: "line",
         paint: { "line-color": "#713d92", "line-width": 4 }, layout: { "line-cap": "round" } })
+      if (latest.current.groupRouteStops) {
+        const arrow = document.createElement("canvas")
+        arrow.width = 22
+        arrow.height = 22
+        const context = arrow.getContext("2d")
+        if (context) {
+          context.fillStyle = "#fff"
+          context.beginPath()
+          context.moveTo(8, 5)
+          context.lineTo(16, 11)
+          context.lineTo(8, 17)
+          context.closePath()
+          context.fill()
+          instance.addImage("w3-route-arrow", context.getImageData(0, 0, 22, 22), { pixelRatio: 2 })
+          instance.addLayer({ id: "w3-route-directions", source: "w3-route", type: "symbol", layout: {
+            "symbol-placement": "line", "symbol-spacing": 80, "icon-image": "w3-route-arrow",
+            "icon-rotation-alignment": "map", "icon-keep-upright": false, "icon-allow-overlap": true,
+          } })
+        }
+      }
       instance.addSource("w3-venues", {
         type: "geojson", data: venueFeatures(latest.current.venues), cluster: true,
         clusterRadius: 42, clusterMaxZoom: 14,
@@ -184,17 +207,42 @@ export function DiscoveryMap(props: Props) {
       element.className = className
       element.textContent = label
       element.title = title
+      if (props.groupRouteStops && className === "w3-stop-marker") {
+        const caption = document.createElement("span")
+        caption.className = "br-map-label"
+        caption.textContent = title
+        element.append(caption)
+      }
       element.setAttribute("aria-hidden", "true")
       markers.push(new Marker({ element }).setLngLat(position(point)).addTo(instance))
     }
     const home = (showRoute ? props.route?.origin : undefined) ?? props.home?.point
-    if (home) addMarker(home, "Home", props.home?.name ?? "Route origin", "w3-home-marker")
-    if (showRoute) props.route?.stops.forEach((stop, index) => {
-      if (stop.point) addMarker(stop.point, `${index + 1}${stop.final ? " ⚑" : ""}`,
-        stop.name, "w3-stop-marker")
-    })
+    const first = showRoute ? props.route?.stops[0]?.point : null
+    const startIsFirstStop = props.groupRouteStops && home && first
+      && home.latitude === first.latitude && home.longitude === first.longitude
+    if (home && !startIsFirstStop) addMarker(home, props.groupRouteStops ? "Start" : "Home",
+      props.home?.name ?? "Route origin", "w3-home-marker")
+    if (showRoute && props.route) {
+      const stops = props.route.stops.flatMap((stop, index) => stop.point ? [{ stop, index }] : [])
+      if (props.groupRouteStops) {
+        const groups = new Map<string, typeof stops>()
+        stops.forEach(row => {
+          const point = row.stop.point!
+          const key = `${point.longitude},${point.latitude}`
+          groups.set(key, [...(groups.get(key) ?? []), row])
+        })
+        groups.forEach(group => {
+          const label = group.map(({ index, stop }) => `${index + 1}${stop.final ? " ⚑" : ""}`).join(" · ")
+          const title = [...new Set(group.map(({ stop }) => stop.name))].join(" · ")
+          addMarker(group[0].stop.point!, label, title, "w3-stop-marker")
+        })
+      } else stops.forEach(({ stop, index }) => {
+        addMarker(stop.point!, `${index + 1}${stop.final ? " ⚑" : ""}`,
+          stop.name, "w3-stop-marker")
+      })
+    }
     return () => markers.forEach(marker => marker.remove())
-  }, [ready, props.home, props.route, showRoute])
+  }, [ready, props.home, props.route, props.groupRouteStops, showRoute])
 
   const homeLat = props.home?.point.latitude
   const homeLon = props.home?.point.longitude
@@ -203,6 +251,10 @@ export function DiscoveryMap(props: Props) {
       map.current?.jumpTo({ center: [homeLon, homeLat], zoom: 8 })
     }
   }, [ready, homeLat, homeLon])
+
+  useEffect(() => {
+    if (ready && props.fitRouteOnLoad && props.route) centerRoute()
+  }, [ready, props.fitRouteOnLoad, props.route])
 
   function centerRoute() {
     if (!map.current || !props.route) return
@@ -214,7 +266,7 @@ export function DiscoveryMap(props: Props) {
     map.current.fitBounds(bounds, { padding: 44, maxZoom: 12 })
   }
 
-  return <section className="w3-map" aria-label="Discovery map" ref={props.regionRef} tabIndex={-1}>
+  return <section className="w3-map" aria-label={props.ariaLabel ?? "Discovery map"} ref={props.regionRef} tabIndex={-1}>
     <div className="w3-map-actions">
       <button type="button" disabled={!ready} onClick={() => map.current?.zoomIn()}>Zoom in</button>
       <button type="button" disabled={!ready} onClick={() => map.current?.zoomOut()}>Zoom out</button>

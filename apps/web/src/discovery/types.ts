@@ -48,7 +48,7 @@ export type TravelPolicy = {
   contingencyMinutes: number
 }
 export type PlanLaunch = {
-  origin: { id: null; coordinateVersion: null; point: Point }
+  origin: { id: string | null; coordinateVersion: number | null; point: Point }
   originTimeZone: string
   availability: Availability
   planningTimeZone: string

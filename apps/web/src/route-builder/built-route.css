@@ -1,0 +1,65 @@
+.br-report {
+  min-width: 0;
+  color: #173a35;
+  background: #fffefa;
+  border: 1px solid #d8e5dc;
+  border-radius: 12px;
+  padding: clamp(1rem, 2vw, 1.4rem);
+}
+.br-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.br-header h2 { margin: .1rem 0 .35rem; }
+.br-start { margin: 0; overflow-wrap: anywhere; }
+.br-views { display: flex; flex-wrap: wrap; gap: .45rem; }
+.br-views button { min-height: 44px; padding: .5rem .8rem; border: 1px solid #9bb8a7; border-radius: .45rem; background: #fff; color: #174d40; font-weight: 650; }
+.br-views button[aria-pressed="true"] { background: #e4f0e7; border-color: #4d8068; }
+.br-itinerary, .br-expenses { display: grid; gap: 1rem; min-width: 0; }
+.br-itinerary > .w3-map { margin: 0; min-width: 0; }
+.br-stop-list, .br-directions, .br-timeline, .br-expenses > section {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d8e5dc;
+  border-radius: .65rem;
+  background: #fff;
+}
+.br-report h3 { margin: 0 0 .65rem; font-size: 1.08rem; }
+.br-stop-list ol, .br-directions ol, .br-timeline ol { list-style: none; margin: 0; padding: 0; }
+.br-stop-list > ol { display: grid; gap: .65rem; }
+.br-stop { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: .75rem; align-items: start; padding: .8rem; border: 1px solid #e1e9e2; border-radius: .55rem; }
+.br-stop-number { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #713d92; color: #fff; font-weight: 750; }
+.br-stop-content { min-width: 0; }
+.br-stop-content h4 { margin: 0; overflow-wrap: anywhere; }
+.br-game { margin: .25rem 0 .6rem; color: #506a62; }
+.br-times, .br-expense-summary { display: grid; grid-template-columns: minmax(7rem, .32fr) minmax(0, 1fr); gap: .35rem .8rem; margin: 0; }
+.br-times dt, .br-expense-summary dt { color: #506a62; font-size: .9rem; }
+.br-times dd, .br-expense-summary dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.br-directions li, .br-timeline li { display: grid; gap: .25rem; padding: .65rem 0; border-top: 1px solid #e1e9e2; }
+.br-directions li span, .br-timeline li span { color: #506a62; overflow-wrap: anywhere; font-size: .92rem; }
+.br-expenses > h3 { margin-bottom: .3rem; }
+.br-expense-summary { margin-bottom: .9rem; padding: .8rem; border-radius: .5rem; background: #f5f8f4; }
+.br-expenses > section { padding: 1rem; }
+.br-report .w3-map-actions { gap: .45rem; }
+.br-report .w3-map-actions button, .br-report .w3-route-key summary { min-height: 44px; }
+.br-map-label {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  width: max-content;
+  max-width: 9rem;
+  transform: translateX(-50%);
+  padding: .1rem .32rem;
+  border-radius: .24rem;
+  background: #fffefa;
+  color: #3c2150;
+  font-size: .73rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .br-report { padding: .8rem; }
+  .br-header { align-items: stretch; }
+  .br-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .br-views button { padding-inline: .45rem; }
+  .br-stop-list, .br-directions, .br-timeline, .br-expenses > section { padding: .75rem; }
+  .br-times, .br-expense-summary { grid-template-columns: minmax(5.5rem, .28fr) minmax(0, 1fr); gap: .3rem .55rem; font-size: .9rem; }
+}

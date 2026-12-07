@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import type { StyleSpecification } from "maplibre-gl"
 import { RouteBuilder } from "../route-builder/RouteBuilder"
-import { useRouteBuilder, type BuilderStop } from "../route-builder/useRouteBuilder"
+import { useRouteBuilder, type BuilderLaunch, type BuilderStop } from "../route-builder/useRouteBuilder"
 import { referenceKey } from "../itinerary/api"
 import { DiscoveryMap } from "../map/DiscoveryMap"
 import { routeOverlayFromW4, type SelectedRoute, type W4GeometryLeg } from "../map/routeOverlay"
@@ -125,17 +125,20 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
   const { result } = search
   const resultCount = result ? result.totalEvents + result.totalUnlocated : 0
   const routeWindow = availability ?? dateWindow
-  const launchInput: PlanLaunch | null = origin && routeWindow && validWindow
+  const builderLaunch: BuilderLaunch | null = routeWindow && validWindow
     ? {
-        origin: { id: null, coordinateVersion: null, point: origin.point },
+        origin: origin ? { id: null, coordinateVersion: null, point: origin.point } : null,
         originTimeZone: zone, availability: routeWindow, planningTimeZone: zone,
+        gameDates: !availability && filters.localDateFrom && filters.localDateThrough
+          ? [filters.localDateFrom, filters.localDateThrough] : undefined,
         filters,
         policy: {
           maxDailyDriveHours: policy.maxDailyDriveHours, minimumRestHours: policy.minimumRestHours,
           contingencyFloorSeconds: policy.contingencyMinutes * 60,
         },
       } : null
-  const builder = useRouteBuilder(launchInput)
+  const builder = useRouteBuilder(builderLaunch, origin?.name)
+  const launchInput = builder.homeLaunch
   const routeEvents = new Set(builder.stops.map(stop => stop.ref.eventId))
   const leagueLabel = (id: string) => filterOptions.leagues.find(league => league.id === id)?.label ?? id
   const selectedRoute = mode === "compare" ? props.selectedRoute : undefined
@@ -396,8 +399,12 @@ export function DiscoveryWorkspace(props: DiscoveryWorkspaceProps) {
       })}
       </div>
       {discovery && <div className="w3-route-side">
-        <RouteBuilder state={builder} launch={launchInput} origin={origin} onReview={() => {
-          if (launchInput) props.onReviewBuilder?.(launchInput, builder.stops)
+        <RouteBuilder state={builder} launch={builderLaunch} origin={origin} mapStyle={props.mapStyle}
+          mapAttribution={props.mapAttribution} showReport={step === "current-route"} onBuild={() => {
+            jumpToStep("current-route")
+            builder.build()
+          }} onReview={() => {
+          if (builder.reviewLaunch) props.onReviewBuilder?.(builder.reviewLaunch, builder.stops)
         }} />
       </div>}
     </div>

@@ -1,7 +1,9 @@
 import { useRef } from 'react'
+import type { StyleSpecification } from 'maplibre-gl'
 import { referenceKey } from '../itinerary/api'
-import type { Origin, PlanLaunch } from '../discovery/types'
-import type { RouteBuilderState } from './useRouteBuilder'
+import type { Origin } from '../discovery/types'
+import { BuiltRoute } from './BuiltRoute'
+import type { BuilderLaunch, RouteBuilderState } from './useRouteBuilder'
 import './route-builder.css'
 
 function duration(seconds: number | null) {
@@ -19,9 +21,16 @@ function time(utc: string, zone: string) {
   try { return new Intl.DateTimeFormat(undefined, { timeZone: zone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(utc)) }
   catch { return utc }
 }
-export function RouteBuilder({ state, launch, origin, onReview }: { state: RouteBuilderState; launch: PlanLaunch | null; origin: Origin | null; onReview: () => void }) {
+export function RouteBuilder({ state, launch, origin, onBuild, onReview, mapStyle, mapAttribution, showReport }: {
+  state: RouteBuilderState; launch: BuilderLaunch | null; origin: Origin | null; onBuild: () => void; onReview: () => void;
+  mapStyle?: StyleSpecification; mapAttribution?: { title: string; url: string }; showReport: boolean;
+}) {
   const drag = useRef<number | null>(null)
   const { stops, preview, pending, error, manual } = state
+  const ready = Boolean(launch && (launch.origin || state.startAtFirstGame))
+  const startLabel = state.startAtFirstGame ? 'First game' : origin?.name ?? 'Starting point'
+  const zone = preview?.effectiveZone ?? launch?.planningTimeZone
+  const availableFrom = preview?.effectiveAvailability?.fromUtc ?? launch?.availability.fromUtc
   function moveAndFocus(from: number, to: number) {
     const key = referenceKey(stops[from].ref)
     state.move(from, to)
@@ -31,18 +40,25 @@ export function RouteBuilder({ state, launch, origin, onReview }: { state: Route
     ? stops.find(stop => referenceKey(stop.ref) === referenceKey(ref))?.label ?? 'A selected game' : 'Starting point'
   return <section id="current-route" tabIndex={-1} aria-label="Current route" className="rb-panel">
     <div className="rb-heading"><div><h2>Current route</h2><p>Your games, in travel order</p></div><span className="rb-count">{stops.length} {stops.length === 1 ? 'game' : 'games'}</span></div>
-    {!launch && <p className="rb-status rb-warning" role="status">Choose a starting point and valid availability to calculate your route. Your games will stay here.</p>}
-    {launch && !stops.length && <p className="rb-status">Add games to start planning your route.</p>}
+    {stops.length > 0 && <fieldset>
+      <legend>Start the trip at</legend>
+      <label><input type="radio" name="route-start" checked={!state.startAtFirstGame}
+        onChange={() => state.chooseStart(false)} /> {origin?.name ?? 'Starting point'}</label>
+      <label><input type="radio" name="route-start" checked={state.startAtFirstGame}
+        onChange={() => state.chooseStart(true)} /> First game</label>
+    </fieldset>}
+    {!ready && <p className="rb-status rb-warning" role="status">Set your game dates or trip availability and choose where the route starts.</p>}
+    {ready && !stops.length && <p className="rb-status">Add games to start planning your route.</p>}
     {pending && <p className="rb-status" role="status">Checking route and drive times…</p>}
     {error && <p className="rb-status rb-warning" role="alert">{error} Your games and order are retained. <button onClick={state.retry}>Try again</button></p>}
     {preview && !pending && <div className={`rb-status ${preview.status === 'feasible' ? '' : 'rb-warning'}`} role="status">
       <strong>{preview.status === 'feasible' ? 'Route fits your availability' : preview.status === 'infeasible' ? 'Scheduling conflict · all games kept' : 'Route could not be fully assessed · all games kept'}</strong>
-      {preview.driveSeconds !== null && <span>{duration(preview.driveSeconds)}{preview.finishUtc && launch ? ` · finishes ${time(preview.finishUtc, launch.planningTimeZone)}` : ''}</span>}
+      {preview.driveSeconds !== null && <span>{duration(preview.driveSeconds)}{preview.finishUtc && zone ? ` · finishes ${time(preview.finishUtc, zone)}` : ''}</span>}
       {preview.conflicts.map((item, index) => <p key={index}>{item.fromRef ? `${label(item.fromRef)} → ` : ''}{item.ref ? `${label(item.ref)}: ` : ''}{item.message}</p>)}
       {preview.searchedOrder && preview.status === 'feasible' && !preview.optimal && <p>The planner found a feasible order. A shorter drive may be possible.</p>}
     </div>}
     <p className="rb-mode">{manual ? 'Manual order · select Optimize order to let the planner reorder your games.' : 'Automatic order · select Optimize order after a settings change to look for a new order.'}</p>
-    {stops.length > 0 && <><p className="rb-origin"><strong>Start · {origin?.name ?? "Starting point"}</strong>{launch && ` · available from ${time(launch.availability.fromUtc, launch.planningTimeZone)}`}</p><ol className="rb-list">
+    {stops.length > 0 && <><p className="rb-origin"><strong>Start · {startLabel}</strong>{availableFrom && zone && ` · available from ${time(availableFrom, zone)}`}</p><ol className="rb-list">
       {stops.map((stop, index) => {
         const key = referenceKey(stop.ref)
         const leg = preview?.stops.find(item => referenceKey(item.ref) === key)
@@ -50,7 +66,7 @@ export function RouteBuilder({ state, launch, origin, onReview }: { state: Route
         const conflict = related.length > 0
         const late = related.reduce((max, item) => Math.max(max, item.lateSeconds ?? 0), 0)
         return <li key={key}>
-          <div className={`rb-leg ${conflict ? 'rb-leg-conflict' : ''}`}>{leg ? <>{duration(leg.driveSeconds)}{leg.arrivalUtc && launch ? ` · ${preview?.status === "feasible" ? "arrive" : "earliest planned arrival"} ${time(leg.arrivalUtc, launch.planningTimeZone)}` : ''}{late > 0 ? ` · ${lateness(late)} late` : ''}</> : pending ? 'Calculating drive…' : 'Drive not assessed'}</div>
+          <div className={`rb-leg ${conflict ? 'rb-leg-conflict' : ''}`}>{leg ? <>{duration(leg.driveSeconds)}{leg.arrivalUtc && zone ? ` · ${preview?.status === "feasible" ? "arrive" : "earliest planned arrival"} ${time(leg.arrivalUtc, zone)}` : ''}{late > 0 ? ` · ${lateness(late)} late` : ''}</> : pending ? 'Calculating drive…' : 'Drive not assessed'}</div>
           <div className="rb-stop" draggable data-stop-key={key}
             onDragStart={event => { drag.current = index; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', key) }}
             onDragOver={event => event.preventDefault()}
@@ -63,8 +79,12 @@ export function RouteBuilder({ state, launch, origin, onReview }: { state: Route
           </div>
         </li>
       })}</ol></>}
-    <div className="rb-actions rb-footer"><button type="button" className="w3-primary" disabled={stops.length < 2 || !launch} onClick={state.optimize}>Optimize order</button>
-      <button type="button" disabled={!stops.length || !launch || pending} onClick={onReview}>Review &amp; export</button></div>
+    <div className="rb-actions rb-footer">
+      <button type="button" className="w3-primary" disabled={!stops.length || !ready || pending} onClick={onBuild}>Build route</button>
+      <button type="button" disabled={stops.length < 2 || !ready} onClick={state.optimize}>Optimize order</button>
+      <button type="button" disabled={!stops.length || !state.reviewLaunch || pending} onClick={onReview}>Review &amp; export</button>
+    </div>
     <p className="rb-mode">Drag a stop on desktop, or use Move up and Move down on any device.</p>
+    {showReport && preview?.report && <BuiltRoute report={preview.report} mapStyle={mapStyle} mapAttribution={mapAttribution} />}
   </section>
 }
